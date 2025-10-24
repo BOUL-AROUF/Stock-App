@@ -1,0 +1,6 @@
+{
+  "appId": "com.biozagora.stock",
+  "appName": "Stock-App",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
