@@ -1,0 +1,303 @@
+/* Font Awesome 6 Free Offline - Complete Version */
+
+/* Solid icons */
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 900;
+  font-display: auto;
+  src: url("./webfonts/fa-solid-900.woff2") format("woff2");
+}
+
+/* Regular icons */
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 400;
+  font-display: auto;
+  src: url("./webfonts/fa-regular-400.woff2") format("woff2");
+}
+
+/* Brands icons */
+@font-face {
+  font-family: "Font Awesome 6 Brands";
+  font-style: normal;
+  font-weight: 400;
+  font-display: auto;
+  src: url("./webfonts/fa-brands-400.woff2") format("woff2");
+}
+
+/* Base classes */
+.fas, .fa-solid { 
+  font-family: "Font Awesome 6 Free"; 
+  font-weight: 900; 
+  direction: ltr;
+}
+.far, .fa-regular { 
+  font-family: "Font Awesome 6 Free"; 
+  font-weight: 400; 
+  direction: ltr;
+}
+.fab, .fa-brands { 
+  font-family: "Font Awesome 6 Brands"; 
+  font-weight: 400; 
+  direction: ltr;
+}
+
+/* Common base styles */
+.fa {
+  display: inline-block;
+  font-style: normal;
+  font-variant: normal;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  direction: ltr;
+}
+
+/* Ensure proper display with ::before */
+.fas::before,
+.fa-solid::before,
+.far::before,
+.fa-regular::before,
+.fab::before,
+.fa-brands::before {
+  display: inline-block;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* All icon definitions */
+.fa-chart-line::before { content: "\f201"; }
+.fa-file-alt::before { content: "\f15c"; }
+.fa-clipboard-list::before { content: "\f46d"; }
+.fa-box::before { content: "\f466"; }
+.fa-truck::before { content: "\f0d1"; }
+.fa-file-invoice::before { content: "\f570"; }
+.fa-sign-out-alt::before { content: "\f2f5"; }
+.fa-bars::before { content: "\f0c9"; }
+.fa-sync-alt::before { content: "\f2f1"; }
+.fa-file-export::before { content: "\f56e"; }
+.fa-circle-info::before { content: "\f05a"; }
+.fa-triangle-exclamation::before { content: "\f071"; }
+.fa-exclamation::before { content: "\f12a"; }
+.fa-clock-rotate-left::before { content: "\f1da"; }
+.fa-boxes-stacked::before { content: "\f468"; }
+.fa-arrows-up-down-left-right::before { content: "\f0b2"; }
+.fa-bell::before { content: "\f0f3"; }
+.fa-arrow-right::before { content: "\f061"; }
+.fa-star::before { content: "\f005"; }
+.fa-arrow-down::before { content: "\f063"; }
+.fa-chart-bar::before { content: "\f080"; }
+.fa-spinner::before { content: "\f110"; }
+.fa-user::before { content: "\f007"; }
+.fa-times::before { content: "\f00d"; }
+.fa-plus::before { content: "\f067"; }
+.fa-check-circle::before { content: "\f058"; }
+.fa-inbox::before { content: "\f01c"; }
+.fa-exclamation-circle::before { content: "\f06a"; }
+.fa-exclamation-triangle::before { content: "\f071"; }
+.fa-info-circle::before { content: "\f05a"; }
+.fa-check::before { content: "\f00c"; }
+.fa-search::before { content: "\f002"; }
+.fa-edit::before { content: "\f044"; }
+.fa-trash::before { content: "\f1f8"; }
+.fa-save::before { content: "\f0c7"; }
+.fa-cancel::before { content: "\f05e"; }
+.fa-eye::before { content: "\f06e"; }
+.fa-eye-slash::before { content: "\f070"; }
+.fa-cog::before { content: "\f013"; }
+.fa-home::before { content: "\f015"; }
+.fa-shopping-cart::before { content: "\f07a"; }
+.fa-users::before { content: "\f0c0"; }
+.fa-envelope::before { content: "\f0e0"; }
+.fa-phone::before { content: "\f095"; }
+.fa-map-marker::before { content: "\f041"; }
+.fa-calendar::before { content: "\f073"; }
+.fa-clock::before { content: "\f017"; }
+.fa-download::before { content: "\f019"; }
+.fa-upload::before { content: "\f093"; }
+.fa-print::before { content: "\f02f"; }
+.fa-filter::before { content: "\f0b0"; }
+.fa-sort::before { content: "\f0dc"; }
+.fa-sort-up::before { content: "\f0de"; }
+.fa-sort-down::before { content: "\f0dd"; }
+.fa-chevron-left::before { content: "\f053"; }
+.fa-chevron-right::before { content: "\f054"; }
+.fa-chevron-up::before { content: "\f077"; }
+.fa-chevron-down::before { content: "\f078"; }
+.fa-angle-left::before { content: "\f104"; }
+.fa-angle-right::before { content: "\f105"; }
+.fa-angle-up::before { content: "\f106"; }
+.fa-angle-down::before { content: "\f107"; }
+.fa-caret-left::before { content: "\f0d9"; }
+.fa-caret-right::before { content: "\f0da"; }
+.fa-caret-up::before { content: "\f0d8"; }
+.fa-caret-down::before { content: "\f0d7"; }
+.fa-bars::before { content: "\f0c9"; }
+.fa-times-circle::before { content: "\f057"; }
+.fa-check-circle::before { content: "\f058"; }
+.fa-question-circle::before { content: "\f059"; }
+.fa-info-circle::before { content: "\f05a"; }
+.fa-exclamation-circle::before { content: "\f06a"; }
+.fa-exclamation-triangle::before { content: "\f071"; }
+.fa-warning::before { content: "\f071"; }
+.fa-camera::before { content: "\f030"; }
+.fa-image::before { content: "\f03e"; }
+.fa-picture-o::before { content: "\f03e"; }
+.fa-pencil::before { content: "\f040"; }
+.fa-pencil-alt::before { content: "\f303"; }
+.fa-edit::before { content: "\f044"; }
+.fa-share::before { content: "\f064"; }
+.fa-share-alt::before { content: "\f1e0"; }
+.fa-share-square::before { content: "\f14d"; }
+.fa-comment::before { content: "\f075"; }
+.fa-comments::before { content: "\f086"; }
+.fa-thumbs-up::before { content: "\f164"; }
+.fa-thumbs-down::before { content: "\f165"; }
+.fa-heart::before { content: "\f004"; }
+.fa-star-half::before { content: "\f089"; }
+.fa-star-half-alt::before { content: "\f5c0"; }
+.fa-star-o::before { content: "\f006"; }
+.fa-user-plus::before { content: "\f234"; }
+.fa-user-minus::before { content: "\f503"; }
+.fa-user-times::before { content: "\f235"; }
+.fa-group::before { content: "\f0c0"; }
+.fa-users::before { content: "\f0c0"; }
+.fa-chain::before { content: "\f0c1"; }
+.fa-link::before { content: "\f0c1"; }
+.fa-cloud::before { content: "\f0c2"; }
+.fa-flask::before { content: "\f0c3"; }
+.fa-scissors::before { content: "\f0c4"; }
+.fa-cut::before { content: "\f0c4"; }
+.fa-copy::before { content: "\f0c5"; }
+.fa-files-o::before { content: "\f0c5"; }
+.fa-paperclip::before { content: "\f0c6"; }
+.fa-floppy-o::before { content: "\f0c7"; }
+.fa-save::before { content: "\f0c7"; }
+.fa-square::before { content: "\f0c8"; }
+.fa-bars::before { content: "\f0c9"; }
+.fa-list-ul::before { content: "\f0ca"; }
+.fa-list-ol::before { content: "\f0cb"; }
+.fa-strikethrough::before { content: "\f0cc"; }
+.fa-underline::before { content: "\f0cd"; }
+.fa-table::before { content: "\f0ce"; }
+.fa-magic::before { content: "\f0d0"; }
+.fa-truck::before { content: "\f0d1"; }
+.fa-money::before { content: "\f0d6"; }
+.fa-caret-down::before { content: "\f0d7"; }
+.fa-caret-up::before { content: "\f0d8"; }
+.fa-caret-left::before { content: "\f0d9"; }
+.fa-caret-right::before { content: "\f0da"; }
+.fa-columns::before { content: "\f0db"; }
+.fa-sort::before { content: "\f0dc"; }
+.fa-sort-desc::before { content: "\f0dd"; }
+.fa-sort-asc::before { content: "\f0de"; }
+.fa-envelope::before { content: "\f0e0"; }
+.fa-linkedin::before { content: "\f0e1"; }
+.fa-rotate-left::before { content: "\f0e2"; }
+.fa-undo::before { content: "\f0e2"; }
+.fa-legal::before { content: "\f0e3"; }
+.fa-gavel::before { content: "\f0e3"; }
+.fa-dashboard::before { content: "\f0e4"; }
+.fa-tachometer::before { content: "\f0e4"; }
+.fa-comment-o::before { content: "\f0e5"; }
+.fa-comments-o::before { content: "\f0e6"; }
+.fa-bolt::before { content: "\f0e7"; }
+.fa-flash::before { content: "\f0e7"; }
+.fa-sitemap::before { content: "\f0e8"; }
+.fa-umbrella::before { content: "\f0e9"; }
+.fa-paste::before { content: "\f0ea"; }
+.fa-clipboard::before { content: "\f0ea"; }
+.fa-lightbulb-o::before { content: "\f0eb"; }
+.fa-exchange::before { content: "\f0ec"; }
+.fa-cloud-download::before { content: "\f0ed"; }
+.fa-cloud-upload::before { content: "\f0ee"; }
+.fa-user-md::before { content: "\f0f0"; }
+.fa-stethoscope::before { content: "\f0f1"; }
+.fa-suitcase::before { content: "\f0f2"; }
+.fa-bell::before { content: "\f0f3"; }
+.fa-coffee::before { content: "\f0f4"; }
+.fa-cutlery::before { content: "\f0f5"; }
+.fa-file-text-o::before { content: "\f0f6"; }
+.fa-building-o::before { content: "\f0f7"; }
+.fa-hospital-o::before { content: "\f0f8"; }
+.fa-ambulance::before { content: "\f0f9"; }
+.fa-medkit::before { content: "\f0fa"; }
+.fa-fighter-jet::before { content: "\f0fb"; }
+.fa-beer::before { content: "\f0fc"; }
+.fa-h-square::before { content: "\f0fd"; }
+.fa-plus-square::before { content: "\f0fe"; }
+.fa-circle-exclamation::before { content: "\f06a"; }
+.fa-history::before { content: "\f1da"; }
+.fa-circle-xmark::before { content: "\f057"; }
+.fa-xmark::before { content: "\f00d"; }
+.fa-spin {
+  animation: fa-spin 2s infinite linear;
+}
+
+/* Project-specific aliases and missing icon classes used across the app.
+   These map icon class names used in templates to glyphs present in the
+   offline font files. Adjust mappings if you replace the font files. */
+.fa-file-circle-plus::before        { content: "\f15c"; } /* file-alt */
+.fa-file-circle-exclamation::before { content: "\f06a"; } /* exclamation-circle / circle-exclamation */
+.fa-list-check::before              { content: "\f0ca"; } /* list-ul (alias to list) */
+.fa-shipping-fast::before           { content: "\f0d1"; } /* truck */
+.fa-chart-pie::before               { content: "\f080"; } /* chart-bar */
+.fa-box-open::before                { content: "\f466"; } /* box */
+.fa-boxes-packing::before           { content: "\f468"; } /* boxes-stacked */
+.fa-barcode::before                 { content: "\f02a"; } /* barcode */
+.fa-tags::before                    { content: "\f02c"; } /* tags */
+.fa-clipboard-check::before         { content: "\f46c"; } /* clipboard-check */
+.fa-store::before                   { content: "\f54e"; } /* store */
+.fa-wifi::before                    { content: "\f1eb"; } /* wifi */
+
+.fa-lock::before                    { content: "\f023"; } /* lock */
+.fa-sign-in-alt::before             { content: "\f2f6"; } /* sign-in-alt */
+.fa-boxes::before                   { content: "\f468"; } /* boxes-stacked */
+.fa-building::before                { content: "\f0f7"; } /* building */
+.fa-boxes-alt::before               { content: "\f468"; } /* alias -> boxes-stacked */
+.fa-download-alt::before            { content: "\f019"; } /* download */
+.fa-upload-alt::before              { content: "\f093"; } /* upload */
+
+.fa-plus-circle::before             { content: "\f055"; } /* plus-circle */
+.fa-trash-alt::before               { content: "\f1f8"; } /* trash-alt */
+.fa-power-off::before               { content: "\f011"; } /* power-off */
+.fa-calendar-alt::before            { content: "\f073"; } /* calendar */
+.fa-tachometer-alt::before          { content: "\f0e4"; } /* tachometer */
+
+/* Icon stacking support (use .fa-stack, .fa-stack-1x, .fa-stack-2x like Font Awesome) */
+.fa-stack {
+  position: relative;
+  display: inline-block;
+  width: 2em;
+  height: 2em;
+  line-height: 2em;
+  vertical-align: middle;
+}
+.fa-stack-1x,
+.fa-stack-2x {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  display: inline-block;
+}
+.fa-stack-1x { line-height: inherit; }
+.fa-stack-2x { font-size: 2em; }
+
+/* Inverse helper (white glyph on colored background) */
+.fa-inverse { color: #fff; }
+
+/* Screen-reader helper */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}

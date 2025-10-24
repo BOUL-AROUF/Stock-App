@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents | BIO ZAGORA</title>
+    <!-- Bootstrap CSS -->
+    <link href="./css/bootstrap.min.css" rel="stylesheet">
+    <script src="./js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <link href="./css/tailwind.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="./css/fontawesome-offline.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="./js/chart.min.js"></script>
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #3b8c6e;
+            --primary-light: rgba(59, 140, 110, 0.1);
+            --primary-dark: #2a6b53;
+            --secondary: #f9a826;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #27ae60;
+            --dark: #2d3748;
+            --light: #f7fafc;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .bg-bio-primary {
+            background-color: var(--primary);
+        }
+        
+        .text-bio-primary {
+            color: var(--primary);
+        }
+        
+        .border-bio-primary {
+            border-color: var(--primary);
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            font-weight: 600;
+        }
+        
+        .sidebar {
+            background-color: white;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95)), url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233b8c6e' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .store-header {
+            background: linear-gradient(to right, var(--primary-light), transparent);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .btn-bio-primary {
+            background-color: var(--primary);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-bio-primary:hover {
+            background-color: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-bio-outline {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-bio-outline:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: none;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dashboard-header {
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-header-gradient {
+            background: linear-gradient(120deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 12px 12px 0 0;
+            padding: 15px 20px;
+        }
+        
+        /* Document specific styles */
+        .doc-mode {
+            display: none;
+        }
+        
+        .doc-mode.active {
+            display: block;
+        }
+        
+        .mode-btn.active {
+            background-color: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .selected-products-container {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+        }
+
+        .selected-product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .selected-product-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Status badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-en-stock {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-rupture {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .status-faible {
+            background-color: #fff8e1;
+            color: #f57f17;
+        }
+
+        /* Stock level colors */
+        .stock-high {
+            color: #2e7d32;
+        }
+        
+        .stock-medium {
+            color: #f57f17;
+        }
+        
+        .stock-low {
+            color: #c62828;
+        }
+
+        /* Document preview styles */
+        .document-preview-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1050;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .document-preview-content {
+            background-color: white;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow: auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .document-preview-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--primary);
+        }
+
+        .document-preview-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+
+        .loading-spinner-large {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Responsive improvements */
+        @media (max-width: 768px) {
+            .mobile-sidebar {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 85%;
+                height: 100%;
+                z-index: 999;
+                transition: all 0.3s ease;
+            }
+            
+            .mobile-sidebar.active {
+                left: 0;
+            }
+            
+            .mobile-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 998;
+            }
+            
+            .mobile-overlay.active {
+                display: block;
+            }
+        }
+        /* Professional Toast Notifications */
+        #toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 1100;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .toast {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            color: white;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(120%);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast-icon {
+            font-size: 1.25rem;
+            margin-right: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .toast-message {
+            flex-grow: 1;
+            padding-right: 1rem;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .toast-close:hover {
+            color: white;
+        }
+
+        /* Toast Variants */
+        .toast-success {
+            background-color: #38a169;
+            border-left: 4px solid #2f855a;
+        }
+
+        .toast-error {
+            background-color: #e53e3e;
+            border-left: 4px solid #c53030;
+        }
+
+        .toast-warning {
+            background-color: #dd6b20;
+            border-left: 4px solid #c05621;
+        }
+
+        .toast-info {
+            background-color: #3182ce;
+            border-left: 4px solid #2c5282;
+        }
+        /* Confirmation Dialog Styles */
+        #confirmation-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        #confirmation-dialog.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .confirmation-content {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+            padding: 1.5rem;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        #confirmation-dialog.active .confirmation-content {
+            transform: translateY(0);
+        }
+
+        .confirmation-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .confirmation-title i {
+            margin-right: 0.75rem;
+            font-size: 1.5rem;
+        }
+
+        .confirmation-message {
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .confirmation-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .confirmation-button {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        #confirmation-cancel {
+            background-color: #f7fafc;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+
+        #confirmation-cancel:hover {
+            background-color: #edf2f7;
+        }
+
+        #confirmation-confirm {
+            background-color: #e53e3e;
+            color: white;
+            border: 1px solid #c53030;
+        }
+
+        #confirmation-confirm:hover {
+            background-color: #c53030;
+        }        
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirmation-dialog">
+        <div class="confirmation-content">
+            <h3 class="confirmation-title">
+                <i class="fas fa-exclamation-circle text-red-500"></i>
+                <span id="confirmation-title">Confirmation requise</span>
+            </h3>
+            <p class="confirmation-message" id="confirmation-message">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div class="confirmation-buttons">
+                <button class="confirmation-button" id="confirmation-cancel">Annuler</button>
+                <button class="confirmation-button" id="confirmation-confirm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+    
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar -->
+        <aside class="sidebar shadow-md w-full md:w-64 md:fixed md:h-full mobile-sidebar" id="sidebar">
+            <div class="p-4 flex justify-between items-center">
+                <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-15">
+                <button id="close-sidebar" class="md:hidden text-gray-500">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="border-t border-gray-200 mt-2"></div>
+            <div class="p-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-bio-primary flex items-center justify-center text-white">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-800" id="user-name">Administrateur</h4>
+                        <span class="text-xs text-gray-500" id="user-role">Admin</span>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 mt-2"></div>
+            <nav class="mt-4">
+                <ul class="space-y-1 px-3">
+                    <li>
+                        <a href="Dashboard.html" id="dash" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-chart-line mr-3 text-gray-500"></i>
+                            <span>Tableau de bord</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="documents.html" id="documents" class="nav-link active flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-file-alt mr-3 text-bio-primary"></i>
+                            <span>Documents</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="orders.html" id="ord" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-clipboard-list mr-3 text-gray-500"></i>
+                            <span>Commandes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="products.html" id="products" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-box mr-3 text-gray-500"></i>
+                            <span>Produits</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="fornisseurs.html" id="forn" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-truck mr-3 text-gray-500"></i>
+                            <span>Fournisseurs</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="invoices.html" id="inv" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-file-invoice mr-3 text-gray-500"></i>
+                            <span>Factures</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="p-4 md:absolute md:bottom-0 w-full md:w-64">
+                <button id="logout-btn" class="w-full flex items-center justify-center px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-all">
+                    <i class="fa-solid fa-sign-out-alt mr-2"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="md:ml-64 flex-1 p-4">
+            <div class="container mx-auto px-2">
+                <!-- Mobile Header -->
+                <div class="md:hidden flex justify-between items-center mb-4">
+                    <button id="open-sidebar" class="text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-8">
+                    <button id="mobile-refresh" class="text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-sync-alt"></i>
+                    </button>
+                </div>
+                
+                <!-- Header -->
+                <div class="dashboard-header p-4 mb-6 flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-4 md:mb-0">
+                        <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <i class="fa-solid fa-file-alt mr-2 text-bio-primary"></i>
+                            Gestion des Documents
+                        </h1>
+                        <p class="text-gray-500 text-sm">Gérez vos bons de commande, réception, retour et livraison</p>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <span class="text-sm bg-gray-100 px-3 py-1 rounded-full">
+                                <i class="fa-solid fa-sync-alt mr-1 text-bio-primary" id="sync-indicator"></i>
+                                <span class="text-xs text-gray-500" id="last-updated">Dernière mise à jour: à l'instant</span>
+                            </span>
+                            <button id="refresh-btn" class="bg-white p-2 rounded-full shadow-sm hover:shadow-md transition-all" title="Rafraîchir les données">
+                                <i class="fa-solid fa-sync-alt text-bio-primary"></i>
+                            </button>
+                        </div>
+                        <div class="text-center">
+                            <div id="current-time" class="text-lg font-medium text-gray-700">00:00:00</div>
+                            <div class="text-sm text-gray-500">
+                                <span id="current-day">Jour</span>,
+                                <span id="current-date">dd.mm.yyyy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode Selection -->
+                <div class="bg-white rounded-lg shadow-sm mb-6">
+                    <div class="p-4 store-header border-b border-gray-200">
+                        <h2 class="text-lg font-semibold text-gray-800">
+                            <i class="fa-solid fa-file-circle-plus mr-2 text-bio-primary"></i>
+                            Type de Document
+                        </h2>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <button class="mode-btn px-4 py-2 rounded-lg active" onclick="switchMode('commande')">
+                                <i class="fa-solid fa-shopping-cart mr-2"></i>
+                                Bon de Commande
+                            </button>
+                            <button class="mode-btn px-4 py-2 rounded-lg" onclick="switchMode('reception')">
+                                <i class="fa-solid fa-truck mr-2"></i>
+                                Bon de Réception
+                            </button>
+                            <button class="mode-btn px-4 py-2 rounded-lg" onclick="switchMode('retour')">
+                                <i class="fa-solid fa-undo mr-2"></i>
+                                Bon de Retour
+                            </button>
+                            <button class="mode-btn px-4 py-2 rounded-lg" onclick="switchMode('livraison')">
+                                <i class="fa-solid fa-shipping-fast mr-2"></i>
+                                Bon de Livraison
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bon de Commande -->
+                <div id="commande-mode" class="doc-mode active">
+                    <div class="bg-white rounded-lg shadow-sm mb-6">
+                        <div class="p-4 store-header border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-shopping-cart mr-2 text-bio-primary"></i>
+                                Bon de Commande
+                            </h2>
+                        </div>
+                        <div class="p-4">
+                            <form id="commandeForm">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Fournisseur</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="commandeFournisseur" required>
+                                            <option value="">Sélectionner un fournisseur</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de Commande</label>
+                                        <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="commandeDate" required>
+                                    </div>
+                                </div>
+
+                                <!-- Selected Products Preview -->
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <i class="fa-solid fa-list-check mr-2 text-bio-primary"></i>
+                                        Produits Sélectionnés
+                                    </h5>
+                                    <div class="selected-products-container" id="commandeSelectedProductsPreview">
+                                        <div class="text-muted text-center py-3">Aucun produit sélectionné</div>
+                                    </div>
+                                </div>
+
+                                <!-- Product Filters -->
+                                <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Statut</label>
+                                            <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="filterStatus">
+                                                <option value="all">Tous</option>
+                                                <option value="En stock">En Stock</option>
+                                                <option value="Rupture">En Rupture</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Famille</label>
+                                            <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="filterFamily">
+                                                <option value="all">Toutes</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Fournisseur</label>
+                                            <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="filterSupplier">
+                                                <option value="all">Tous</option>
+                                            </select>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Recherche</label>
+                                            <div class="relative">
+                                                <input type="text" class="w-full pl-3 pr-10 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="searchProduct" placeholder="Nom du produit">
+                                                <button class="absolute right-2 top-2 text-gray-400 hover:text-gray-600" type="button" onclick="filterProducts('commande')">
+                                                    <i class="fa-solid fa-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Generate Button at the top of the product list -->
+                                <div class="flex justify-end mb-4">
+                                    <button class="btn-bio-primary px-4 py-2 rounded-lg flex items-center" onclick="generateDocument('commande')">
+                                        <i class="fa-solid fa-file-alt mr-2"></i>
+                                        Générer Document
+                                    </button>
+                                </div>
+
+                                <!-- Product Selection -->
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Référence</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Famille</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fournisseur</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="productListCommande" class="bg-white divide-y divide-gray-200">
+                                            <tr>
+                                                <td colspan="9" class="px-6 py-4 text-center text-gray-500">
+                                                    <i class="fa-solid fa-spinner fa-spin fa-lg mb-3"></i>
+                                                    <p>Chargement des produits...</p>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="px-4 py-3 border-t border-gray-200 flex items-center justify-between">
+                                    <div class="text-sm text-gray-500">
+                                        Affichage <span id="commande-showing">0</span> sur <span id="commande-total">0</span> produits
+                                    </div>
+                                    <div class="flex space-x-1">
+                                        <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50" id="commande-prev-page">
+                                            <i class="fa-solid fa-chevron-left"></i>
+                                        </button>
+                                        <div id="commande-pagination" class="flex space-x-1">
+                                            <!-- Pagination buttons will be dynamically inserted here -->
+                                        </div>
+                                        <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50" id="commande-next-page">
+                                            <i class="fa-solid fa-chevron-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bon de Réception -->
+                <div id="reception-mode" class="doc-mode">
+                    <div class="bg-white rounded-lg shadow-sm mb-6">
+                        <div class="p-4 store-header border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-truck mr-2 text-bio-primary"></i>
+                                Bon de Réception
+                            </h2>
+                        </div>
+                        <div class="p-4">
+                            <form id="receptionForm">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Fournisseur</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="receptionFournisseur" required>
+                                            <option value="">Sélectionner un fournisseur</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de Réception</label>
+                                        <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="receptionDate" required>
+                                    </div>
+                                </div>
+
+                                <!-- Selected Products Preview -->
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <i class="fa-solid fa-list-check mr-2 text-bio-primary"></i>
+                                        Produits Sélectionnés
+                                    </h5>
+                                    <div class="selected-products-container" id="receptionSelectedProductsPreview">
+                                        <div class="text-muted text-center py-3">Aucun produit sélectionné</div>
+                                    </div>
+                                </div>
+
+                                <!-- Product Filters -->
+                                <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Famille</label>
+                                            <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="filterFamilyReception">
+                                                <option value="all">Toutes</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Fournisseur</label>
+                                            <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="filterSupplierReception">
+                                                <option value="all">Tous</option>
+                                            </select>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Recherche</label>
+                                            <div class="relative">
+                                                <input type="text" class="w-full pl-3 pr-10 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="searchProductReception" placeholder="Nom du produit">
+                                                <button class="absolute right-2 top-2 text-gray-400 hover:text-gray-600" type="button" onclick="filterProducts('reception')">
+                                                    <i class="fa-solid fa-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Generate Button at the top of the product list -->
+                                <div class="flex justify-end mb-4">
+                                    <button class="btn-bio-primary px-4 py-2 rounded-lg flex items-center" onclick="generateDocument('reception')">
+                                        <i class="fa-solid fa-file-alt mr-2"></i>
+                                        Générer Document
+                                    </button>
+                                </div>
+
+                                <!-- Product Selection -->
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Référence</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Famille</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fournisseur</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="productListReception" class="bg-white divide-y divide-gray-200">
+                                            <tr>
+                                                <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                                                    <i class="fa-solid fa-spinner fa-spin fa-lg mb-3"></i>
+                                                    <p>Chargement des produits...</p>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="px-4 py-3 border-t border-gray-200 flex items-center justify-between">
+                                    <div class="text-sm text-gray-500">
+                                        Affichage <span id="reception-showing">0</span> sur <span id="reception-total">0</span> produits
+                                    </div>
+                                    <div class="flex space-x-1">
+                                        <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50" id="reception-prev-page">
+                                            <i class="fa-solid fa-chevron-left"></i>
+                                        </button>
+                                        <div id="reception-pagination" class="flex space-x-1">
+                                            <!-- Pagination buttons will be dynamically inserted here -->
+                                        </div>
+                                        <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50" id="reception-next-page">
+                                            <i class="fa-solid fa-chevron-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bon de Retour -->
+                <div id="retour-mode" class="doc-mode">
+                    <div class="bg-white rounded-lg shadow-sm mb-6">
+                        <div class="p-4 store-header border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-undo mr-2 text-bio-primary"></i>
+                                Bon de Retour
+                            </h2>
+                        </div>
+                        <div class="p-4">
+                            <form id="retourForm">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Fournisseur</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="retourFournisseur" required>
+                                            <option value="">Sélectionner un fournisseur</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de Retour</label>
+                                        <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="retourDate" required>
+                                    </div>
+                                </div>
+
+                                <!-- Selected Products Preview -->
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <i class="fa-solid fa-list-check mr-2 text-bio-primary"></i>
+                                        Produits Sélectionnés
+                                    </h5>
+                                    <div class="selected-products-container" id="retourSelectedProductsPreview">
+                                        <div class="text-muted text-center py-3">Aucun produit sélectionné</div>
+                                    </div>
+                                </div>
+
+                                <!-- Generate Button at the top of the product list -->
+                                <div class="flex justify-end mb-4">
+                                    <button class="btn-bio-primary px-4 py-2 rounded-lg flex items-center" onclick="generateDocument('retour')">
+                                        <i class="fa-solid fa-file-alt mr-2"></i>
+                                        Générer Document
+                                    </button>
+                                </div>
+
+                                <!-- Product Filters -->
+                                <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Famille</label>
+                                            <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="filterFamilyRetour">
+                                                <option value="all">Toutes</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Fournisseur</label>
+                                            <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="filterSupplierRetour">
+                                                <option value="all">Tous</option>
+                                            </select>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Recherche</label>
+                                            <div class="relative">
+                                                <input type="text" class="w-full pl-3 pr-10 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="searchProductRetour" placeholder="Nom du produit">
+                                                <button class="absolute right-2 top-2 text-gray-400 hover:text-gray-600" type="button" onclick="filterProducts('retour')">
+                                                    <i class="fa-solid fa-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Product Selection -->
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Référence</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Famille</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fournisseur</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Raison</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="productListRetour" class="bg-white divide-y divide-gray-200">
+                                            <tr>
+                                                <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                                                    <i class="fa-solid fa-spinner fa-spin fa-lg mb-3"></i>
+                                                    <p>Chargement des produits...</p>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="px-4 py-3 border-t border-gray-200 flex items-center justify-between">
+                                    <div class="text-sm text-gray-500">
+                                        Affichage <span id="retour-showing">0</span> sur <span id="retour-total">0</span> produits
+                                    </div>
+                                    <div class="flex space-x-1">
+                                        <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50" id="retour-prev-page">
+                                            <i class="fa-solid fa-chevron-left"></i>
+                                        </button>
+                                        <div id="retour-pagination" class="flex space-x-1">
+                                            <!-- Pagination buttons will be dynamically inserted here -->
+                                        </div>
+                                        <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50" id="retour-next-page">
+                                            <i class="fa-solid fa-chevron-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bon de Livraison -->
+                <div id="livraison-mode" class="doc-mode">
+                    <div class="bg-white rounded-lg shadow-sm mb-6">
+                        <div class="p-4 store-header border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-shipping-fast mr-2 text-bio-primary"></i>
+                                Bon de Livraison
+                            </h2>
+                        </div>
+                        <div class="p-4">
+                            <form id="livraisonForm">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Fournisseur</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="livraisonFournisseur" required>
+                                            <option value="">Sélectionner un fournisseur</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de Livraison</label>
+                                        <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="livraisonDate" required>
+                                    </div>
+                                </div>
+
+                                <!-- Selected Products Preview -->
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <i class="fa-solid fa-list-check mr-2 text-bio-primary"></i>
+                                        Produits Sélectionnés
+                                    </h5>
+                                    <div class="selected-products-container" id="livraisonSelectedProductsPreview">
+                                        <div class="text-muted text-center py-3">Aucun produit sélectionné</div>
+                                    </div>
+                                </div>
+
+                                <!-- Product Filters -->
+                                <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Famille</label>
+                                            <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="filterFamilyLivraison">
+                                                <option value="all">Toutes</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Fournisseur</label>
+                                            <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="filterSupplierLivraison">
+                                                <option value="all">Tous</option>
+                                            </select>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <label class="block text-xs font-medium text-gray-500 mb-1">Recherche</label>
+                                            <div class="relative">
+                                                <input type="text" class="w-full pl-3 pr-10 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="searchProductLivraison" placeholder="Nom du produit">
+                                                <button class="absolute right-2 top-2 text-gray-400 hover:text-gray-600" type="button" onclick="filterProducts('livraison')">
+                                                    <i class="fa-solid fa-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Generate Button at the top of the product list -->
+                                <div class="flex justify-end mb-4">
+                                    <button class="btn-bio-primary px-4 py-2 rounded-lg flex items-center" onclick="generateDocument('livraison')">
+                                        <i class="fa-solid fa-file-alt mr-2"></i>
+                                        Générer Document
+                                    </button>
+                                </div>
+
+                                <!-- Product Selection -->
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Référence</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Famille</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fournisseur</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="productListLivraison" class="bg-white divide-y divide-gray-200">
+                                            <tr>
+                                                <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                                                    <i class="fa-solid fa-spinner fa-spin fa-lg mb-3"></i>
+                                                    <p>Chargement des produits...</p>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="px-4 py-3 border-t border-gray-200 flex items-center justify-between">
+                                    <div class="text-sm text-gray-500">
+                                        Affichage <span id="livraison-showing">0</span> sur <span id="livraison-total">0</span> produits
+                                    </div>
+                                    <div class="flex space-x-1">
+                                        <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50" id="livraison-prev-page">
+                                            <i class="fa-solid fa-chevron-left"></i>
+                                        </button>
+                                        <div id="livraison-pagination" class="flex space-x-1">
+                                            <!-- Pagination buttons will be dynamically inserted here -->
+                                        </div>
+                                        <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50" id="livraison-next-page">
+                                            <i class="fa-solid fa-chevron-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Document Preview Modal -->
+    <div id="documentPreview" class="document-preview-container" style="display: none;">
+        <div class="document-preview-content">
+            <span class="document-preview-close" onclick="closeDocumentPreview()">&times;</span>
+            <div id="documentPreviewContent"></div>
+            <div class="document-preview-buttons">
+                <button class="btn-bio-primary px-4 py-2 rounded-lg flex items-center" onclick="printDocument()">
+                    <i class="fa-solid fa-print mr-2"></i>
+                    Imprimer
+                </button>
+                <button class="btn-bio-outline px-4 py-2 rounded-lg flex items-center" onclick="saveDocumentToLocal()">
+                    <i class="fa-solid fa-save mr-2"></i>
+                    Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner-large"></div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Global variables
+        let commandeProducts = [];
+        let receptionProducts = [];
+        let retourProducts = [];
+        let livraisonProducts = [];
+        let allProducts = [];
+        let allFournisseurs = [];
+        let allFamilies = [];
+        let isLoading = false;
+        let currentDocumentType = '';
+        let currentDocumentData = null;
+        
+        // Pagination variables
+        const itemsPerPage = 10;
+        let currentCommandePage = 1;
+        let currentReceptionPage = 1;
+        let currentRetourPage = 1;
+        let currentLivraisonPage = 1;
+        let filteredCommandeProducts = [];
+        let filteredReceptionProducts = [];
+        let filteredRetourProducts = [];
+        let filteredLivraisonProducts = [];
+        
+        // Date and Time
+        function updateDateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, "0");
+            const minutes = now.getMinutes().toString().padStart(2, "0");
+            const seconds = now.getSeconds().toString().padStart(2, "0");
+            document.getElementById("current-time").textContent = `${hours}:${minutes}:${seconds}`;
+            
+            const day = now.getDate().toString().padStart(2, "0");
+            const months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+            const month = months[now.getMonth()];
+            const year = now.getFullYear();
+            document.getElementById("current-date").textContent = `${day} ${month} ${year}`;
+            
+            const daysOfWeek = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+            const dayName = daysOfWeek[now.getDay()];
+            document.getElementById("current-day").textContent = dayName;
+            
+            // Update last updated time
+            document.getElementById("last-updated").textContent = `Dernière mise à jour: ${hours}:${minutes}`;
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('commandeDate').value = today;
+            document.getElementById('receptionDate').value = today;
+            document.getElementById('retourDate').value = today;
+            document.getElementById('livraisonDate').value = today;
+            
+            // Load initial data
+            fetchProducts();
+            fetchFournisseurs();
+            
+            // Setup event listeners for filters
+            setupFilterEventListeners();
+            
+            // Setup pagination event listeners
+            setupPaginationListeners();
+            
+            // Setup sidebar toggle
+            setupSidebarToggle();
+            
+            // Setup logout button
+            document.getElementById('logout-btn').addEventListener('click', async () => {
+                // Optionally show a confirmation dialog before logging out
+                const confirmed = await showConfirmation('Êtes-vous sûr de vouloir vous déconnecter ?', 'Déconnexion');
+                if (confirmed) {
+                    window.electronAPI.send('logout');
+                }
+            });
+            
+            // Setup refresh button
+            document.getElementById('refresh-btn').addEventListener('click', function() {
+                fetchProducts();
+                fetchFournisseurs();
+            });
+            
+            document.getElementById('mobile-refresh').addEventListener('click', function() {
+                fetchProducts();
+                fetchFournisseurs();
+            });
+        });
+
+        function setupSidebarToggle() {
+            // Mobile sidebar toggle
+            document.getElementById('open-sidebar').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.add('active');
+                document.getElementById('mobile-overlay').classList.add('active');
+            });
+            
+            document.getElementById('close-sidebar').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.remove('active');
+                document.getElementById('mobile-overlay').classList.remove('active');
+            });
+            
+            document.getElementById('mobile-overlay').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.remove('active');
+                this.classList.remove('active');
+            });
+        }
+
+        function setupFilterEventListeners() {
+            // Commande mode filters
+            document.getElementById('filterStatus').addEventListener('change', () => filterProducts('commande'));
+            document.getElementById('filterFamily').addEventListener('change', () => filterProducts('commande'));
+            document.getElementById('filterSupplier').addEventListener('change', () => filterProducts('commande'));
+            document.getElementById('searchProduct').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') filterProducts('commande');
+            });
+            
+            // Reception mode filters
+            document.getElementById('filterFamilyReception').addEventListener('change', () => filterProducts('reception'));
+            document.getElementById('filterSupplierReception').addEventListener('change', () => filterProducts('reception'));
+            document.getElementById('searchProductReception').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') filterProducts('reception');
+            });
+            
+            // Retour mode filters
+            document.getElementById('filterFamilyRetour').addEventListener('change', () => filterProducts('retour'));
+            document.getElementById('filterSupplierRetour').addEventListener('change', () => filterProducts('retour'));
+            document.getElementById('searchProductRetour').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') filterProducts('retour');
+            });
+            
+            // Livraison mode filters
+            document.getElementById('filterFamilyLivraison').addEventListener('change', () => filterProducts('livraison'));
+            document.getElementById('filterSupplierLivraison').addEventListener('change', () => filterProducts('livraison'));
+            document.getElementById('searchProductLivraison').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') filterProducts('livraison');
+            });
+        }
+        
+        function setupPaginationListeners() {
+            // Commande pagination
+            document.getElementById('commande-prev-page').addEventListener('click', () => {
+                if (currentCommandePage > 1) {
+                    currentCommandePage--;
+                    loadProductsForCommande(filteredCommandeProducts, currentCommandePage);
+                }
+            });
+            
+            document.getElementById('commande-next-page').addEventListener('click', () => {
+                const totalPages = Math.ceil(filteredCommandeProducts.length / itemsPerPage);
+                if (currentCommandePage < totalPages) {
+                    currentCommandePage++;
+                    loadProductsForCommande(filteredCommandeProducts, currentCommandePage);
+                }
+            });
+            
+            // Reception pagination
+            document.getElementById('reception-prev-page').addEventListener('click', () => {
+                if (currentReceptionPage > 1) {
+                    currentReceptionPage--;
+                    loadProductsForReception(filteredReceptionProducts, currentReceptionPage);
+                }
+            });
+            
+            document.getElementById('reception-next-page').addEventListener('click', () => {
+                const totalPages = Math.ceil(filteredReceptionProducts.length / itemsPerPage);
+                if (currentReceptionPage < totalPages) {
+                    currentReceptionPage++;
+                    loadProductsForReception(filteredReceptionProducts, currentReceptionPage);
+                }
+            });
+            
+            // Retour pagination
+            document.getElementById('retour-prev-page').addEventListener('click', () => {
+                if (currentRetourPage > 1) {
+                    currentRetourPage--;
+                    loadProductsForRetour(filteredRetourProducts, currentRetourPage);
+                }
+            });
+            
+            document.getElementById('retour-next-page').addEventListener('click', () => {
+                const totalPages = Math.ceil(filteredRetourProducts.length / itemsPerPage);
+                if (currentRetourPage < totalPages) {
+                    currentRetourPage++;
+                    loadProductsForRetour(filteredRetourProducts, currentRetourPage);
+                }
+            });
+            
+            // Livraison pagination
+            document.getElementById('livraison-prev-page').addEventListener('click', () => {
+                if (currentLivraisonPage > 1) {
+                    currentLivraisonPage--;
+                    loadProductsForLivraison(filteredLivraisonProducts, currentLivraisonPage);
+                }
+            });
+            
+            document.getElementById('livraison-next-page').addEventListener('click', () => {
+                const totalPages = Math.ceil(filteredLivraisonProducts.length / itemsPerPage);
+                if (currentLivraisonPage < totalPages) {
+                    currentLivraisonPage++;
+                    loadProductsForLivraison(filteredLivraisonProducts, currentLivraisonPage);
+                }
+            });
+        }
+
+        // Fetch products from API with loading state
+        async function fetchProducts() {
+            if (isLoading) return;
+            isLoading = true;
+            document.getElementById('sync-indicator').classList.add('fa-spin');
+            showLoadingState();
+            
+            try {
+                const response = await fetch('http://192.168.0.244:3000/api/products');
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+                allProducts = data.map(product => ({
+                    ...product,
+                    Prix_Vente: parseFloat(product.Prix_Vente) || 0,
+                    Stock: parseInt(product.Stock) || 0,
+                    Famille: product.Famille || 'N/A',
+                    Fornisseur: product.Fornisseur || 'N/A'
+                }));
+                
+                // Extract unique families
+                allFamilies = [...new Set(allProducts.map(p => p.Famille))].filter(f => f && f !== 'N/A');
+                
+                // Populate family filters
+                populateFamilyFilters();
+                
+                // Load product lists
+                filterProducts('commande');
+                filterProducts('reception');
+                filterProducts('retour');
+                filterProducts('livraison');
+                
+                // Update showing counts
+                document.getElementById('commande-total').textContent = allProducts.length;
+                document.getElementById('reception-total').textContent = allProducts.length;
+                document.getElementById('retour-total').textContent = allProducts.length;
+                document.getElementById('livraison-total').textContent = allProducts.length;
+            } catch (error) {
+                console.error('Error fetching products:', error);
+                showErrorState();
+            } finally {
+                isLoading = false;
+                document.getElementById('sync-indicator').classList.remove('fa-spin');
+            }
+        }
+        
+        // Fetch fournisseurs from API
+        async function fetchFournisseurs() {
+            try {
+                const response = await fetch('http://192.168.0.244:3000/api/fornisseurs');
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+                allFournisseurs = data.suppliers || [];
+                
+                // Populate fournisseur dropdowns
+                populateFournisseurDropdowns();
+                
+                // Extract unique fournisseurs from products
+                const productFournisseurs = [...new Set(allProducts.map(p => p.Fornisseur))].filter(f => f && f !== 'N/A');
+                
+                // Combine with API fournisseurs and remove duplicates
+                const allUniqueFournisseurs = [...new Set([...allFournisseurs.map(f => f.supplier_name), ...productFournisseurs])];
+                
+                // Populate fournisseur filters
+                populateFournisseurFilters(allUniqueFournisseurs);
+            } catch (error) {
+                console.error('Error fetching fournisseurs:', error);
+            }
+        }
+        
+        // Show loading state
+        function showLoadingState() {
+            const containers = ['productListCommande', 'productListReception', 'productListRetour', 'productListLivraison'];
+            containers.forEach(id => {
+                const container = document.getElementById(id);
+                if (container) {
+                    container.innerHTML = `
+                        <tr>
+                            <td colspan="${id === 'productListCommande' ? 9 : id === 'productListReception' ? 6 : id === 'productListRetour' ? 7 : 6}" class="px-6 py-4 text-center text-gray-500">
+                                <i class="fa-solid fa-spinner fa-spin fa-lg mb-3"></i>
+                                <p>Chargement des produits...</p>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+        }
+        
+        // Show error state
+        function showErrorState() {
+            const containers = ['productListCommande', 'productListReception', 'productListRetour', 'productListLivraison'];
+            containers.forEach(id => {
+                const container = document.getElementById(id);
+                if (container) {
+                    container.innerHTML = `
+                        <tr>
+                            <td colspan="${id === 'productListCommande' ? 9 : id === 'productListReception' ? 6 : id === 'productListRetour' ? 7 : 6}" class="px-6 py-4 text-center text-danger">
+                                Erreur lors du chargement des produits
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+        }
+        
+        // Populate fournisseur dropdowns
+        function populateFournisseurDropdowns() {
+            const dropdowns = [
+                'commandeFournisseur',
+                'receptionFournisseur',
+                'retourFournisseur',
+                'livraisonFournisseur'
+            ];
+            
+            dropdowns.forEach(dropdownId => {
+                const dropdown = document.getElementById(dropdownId);
+                if (!dropdown) return;
+                
+                // Clear existing options except the first one
+                while (dropdown.options.length > 1) {
+                    dropdown.remove(1);
+                }
+                
+                allFournisseurs.forEach(fournisseur => {
+                    const option = document.createElement('option');
+                    option.value = fournisseur.supplier_name;
+                    option.textContent = fournisseur.supplier_name;
+                    option.setAttribute('data-ice', fournisseur.ice_number || '');
+                    option.setAttribute('data-city', fournisseur.city || '');
+                    dropdown.appendChild(option);
+                });
+            });
+        }
+        
+        // Populate family filters
+        function populateFamilyFilters() {
+            const filters = [
+                'filterFamily',
+                'filterFamilyReception',
+                'filterFamilyRetour',
+                'filterFamilyLivraison'
+            ];
+            
+            filters.forEach(filterId => {
+                const filter = document.getElementById(filterId);
+                if (!filter) return;
+                
+                // Clear existing options except the first one
+                while (filter.options.length > 1) {
+                    filter.remove(1);
+                }
+                
+                allFamilies.forEach(family => {
+                    const option = document.createElement('option');
+                    option.value = family;
+                    option.textContent = family;
+                    filter.appendChild(option);
+                });
+            });
+        }
+        
+        // Populate fournisseur filters
+        function populateFournisseurFilters(fournisseurs) {
+            const filters = [
+                'filterSupplier',
+                'filterSupplierReception',
+                'filterSupplierRetour',
+                'filterSupplierLivraison'
+            ];
+            
+            filters.forEach(filterId => {
+                const filter = document.getElementById(filterId);
+                if (!filter) return;
+                
+                // Clear existing options except the first one
+                while (filter.options.length > 1) {
+                    filter.remove(1);
+                }
+                
+                fournisseurs.forEach(fournisseur => {
+                    const option = document.createElement('option');
+                    option.value = fournisseur;
+                    option.textContent = fournisseur;
+                    filter.appendChild(option);
+                });
+            });
+        }
+
+        // Filter products based on selected filters
+        function filterProducts(mode = 'commande') {
+            const statusFilter = mode === 'commande' ? document.getElementById('filterStatus').value : '';
+            const familyFilter = document.getElementById(mode === 'commande' ? 'filterFamily' : `filterFamily${mode.charAt(0).toUpperCase() + mode.slice(1)}`).value;
+            const supplierFilter = document.getElementById(mode === 'commande' ? 'filterSupplier' : `filterSupplier${mode.charAt(0).toUpperCase() + mode.slice(1)}`).value;
+            const searchTerm = document.getElementById(mode === 'commande' ? 'searchProduct' : `searchProduct${mode.charAt(0).toUpperCase() + mode.slice(1)}`).value.toLowerCase();
+            
+            let filteredProducts = allProducts.filter(product => {
+                // Status filter (only for commande mode)
+                const matchesStatus = mode !== 'commande' || statusFilter === 'all' || 
+                    (statusFilter === 'En stock' && product.Stock > 0) ||
+                    (statusFilter === 'Rupture' && product.Stock <= 0);
+                
+                // Family filter
+                const matchesFamily = familyFilter === 'all' || product.Famille === familyFilter;
+                
+                // Supplier filter
+                const matchesSupplier = supplierFilter === 'all' || product.Fornisseur === supplierFilter;
+                
+                // Search term filter
+                const matchesSearch = !searchTerm || 
+                    (product.Designation && product.Designation.toLowerCase().includes(searchTerm)) || 
+                    (product.Code && product.Code.toLowerCase().includes(searchTerm));
+                
+                return matchesStatus && matchesFamily && matchesSupplier && matchesSearch;
+            });
+            
+            // Reset to first page when filtering
+            if (mode === 'commande') {
+                filteredCommandeProducts = filteredProducts;
+                currentCommandePage = 1;
+                loadProductsForCommande(filteredProducts, currentCommandePage);
+            } else if (mode === 'reception') {
+                filteredReceptionProducts = filteredProducts;
+                currentReceptionPage = 1;
+                loadProductsForReception(filteredProducts, currentReceptionPage);
+            } else if (mode === 'retour') {
+                filteredRetourProducts = filteredProducts;
+                currentRetourPage = 1;
+                loadProductsForRetour(filteredProducts, currentRetourPage);
+            } else if (mode === 'livraison') {
+                filteredLivraisonProducts = filteredProducts;
+                currentLivraisonPage = 1;
+                loadProductsForLivraison(filteredProducts, currentLivraisonPage);
+            }
+            
+            // Update showing counts
+            document.getElementById(`${mode}-showing`).textContent = Math.min(itemsPerPage, filteredProducts.length);
+            document.getElementById(`${mode}-total`).textContent = filteredProducts.length;
+        }
+
+        // Load products for commande mode with pagination
+        function loadProductsForCommande(filteredProducts = null, page = 1) {
+            const products = filteredProducts || allProducts;
+            const container = document.getElementById('productListCommande');
+            if (!container) return;
+            
+            const startIndex = (page - 1) * itemsPerPage;
+            const paginatedProducts = products.slice(startIndex, startIndex + itemsPerPage);
+            const totalPages = Math.ceil(products.length / itemsPerPage);
+            
+            // Update showing text
+            document.getElementById('commande-showing').textContent = paginatedProducts.length;
+            
+            // Update pagination buttons
+            updatePaginationButtons('commande', page, totalPages);
+            
+            let html = '';
+            if (paginatedProducts.length === 0) {
+                html = '<tr><td colspan="9" class="px-6 py-4 text-center text-gray-500">Aucun produit trouvé</td></tr>';
+            } else {
+                paginatedProducts.forEach(product => {
+                    const status = product.Stock > 5 ? 'En stock' : product.Stock > 0 ? 'Stock faible' : 'Rupture';
+                    const statusClass = status === 'En stock' ? 'status-en-stock' : 
+                                      status === 'Stock faible' ? 'status-faible' : 'status-rupture';
+                    const stockClass = product.Stock > 5 ? 'stock-high' : 
+                                      product.Stock > 0 ? 'stock-medium' : 'stock-low';
+                    const prixVente = typeof product.Prix_Vente === 'number' ? product.Prix_Vente.toFixed(2) : '0.00';
+                    
+                    html += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${product.Designation}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Code}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Famille}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Fornisseur}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <span class="status-badge ${statusClass}">${status}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm ${stockClass}">${product.Stock}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${prixVente} MAD</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="number" class="w-20 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="qte-${product.ID_ARTICLE}" min="1" value="1">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button class="btn-bio-primary px-3 py-1 rounded text-sm" onclick="addProductFromList('${product.ID_ARTICLE}', 'commande')">
+                                    <i class="fa-solid fa-plus mr-1"></i> Ajouter
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Load products for reception mode with pagination
+        function loadProductsForReception(filteredProducts = null, page = 1) {
+            const products = filteredProducts || allProducts;
+            const container = document.getElementById('productListReception');
+            if (!container) return;
+            
+            const startIndex = (page - 1) * itemsPerPage;
+            const paginatedProducts = products.slice(startIndex, startIndex + itemsPerPage);
+            const totalPages = Math.ceil(products.length / itemsPerPage);
+            
+            // Update showing text
+            document.getElementById('reception-showing').textContent = paginatedProducts.length;
+            
+            // Update pagination buttons
+            updatePaginationButtons('reception', page, totalPages);
+            
+            let html = '';
+            if (paginatedProducts.length === 0) {
+                html = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">Aucun produit trouvé</td></tr>';
+            } else {
+                paginatedProducts.forEach(product => {
+                     const stockClass = product.Stock > 5 ? 'stock-high' : 
+                                      product.Stock > 0 ? 'stock-medium' : 'stock-low';
+
+                    html += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${product.Designation}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Code}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Famille}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Fornisseur}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm ${stockClass}">${product.Stock}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="number" class="w-20 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="reception-qte-${product.ID_ARTICLE}" min="1" value="1">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button class="btn-bio-primary px-3 py-1 rounded text-sm" onclick="addProductFromList('${product.ID_ARTICLE}', 'reception')">
+                                    <i class="fa-solid fa-plus mr-1"></i> Ajouter
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Load products for retour mode with pagination
+        function loadProductsForRetour(filteredProducts = null, page = 1) {
+            const products = filteredProducts || allProducts;
+            const container = document.getElementById('productListRetour');
+            if (!container) return;
+            
+            const startIndex = (page - 1) * itemsPerPage;
+            const paginatedProducts = products.slice(startIndex, startIndex + itemsPerPage);
+            const totalPages = Math.ceil(products.length / itemsPerPage);
+            
+            // Update showing text
+            document.getElementById('retour-showing').textContent = paginatedProducts.length;
+            
+            // Update pagination buttons
+            updatePaginationButtons('retour', page, totalPages);
+            
+            let html = '';
+            if (paginatedProducts.length === 0) {
+                html = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">Aucun produit trouvé</td></tr>';
+            } else {
+                paginatedProducts.forEach(product => {
+                     const stockClass = product.Stock > 5 ? 'stock-high' : 
+                                      product.Stock > 0 ? 'stock-medium' : 'stock-low';
+
+                    html += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${product.Designation}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Code}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Famille}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Fornisseur}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm ${stockClass}">${product.Stock}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="number" class="w-20 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="retour-qte-${product.ID_ARTICLE}" min="1" value="1">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <select class="w-full px-2 py-1 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="retour-raison-${product.ID_ARTICLE}">
+                                    <option value="Défectueux">Défectueux</option>
+                                    <option value="Non conforme">Non conforme</option>
+                                    <option value="Surnombre">Surnombre</option>
+                                    <option value="Autre">Autre</option>
+                                </select>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button class="btn-bio-primary px-3 py-1 rounded text-sm" onclick="addProductFromList('${product.ID_ARTICLE}', 'retour')">
+                                    <i class="fa-solid fa-plus mr-1"></i> Ajouter
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Load products for livraison mode with pagination
+        function loadProductsForLivraison(filteredProducts = null, page = 1) {
+            const products = filteredProducts || allProducts;
+            const container = document.getElementById('productListLivraison');
+            if (!container) return;
+            
+            const startIndex = (page - 1) * itemsPerPage;
+            const paginatedProducts = products.slice(startIndex, startIndex + itemsPerPage);
+            const totalPages = Math.ceil(products.length / itemsPerPage);
+            
+            // Update showing text
+            document.getElementById('livraison-showing').textContent = paginatedProducts.length;
+            
+            // Update pagination buttons
+            updatePaginationButtons('livraison', page, totalPages);
+            
+            let html = '';
+            if (paginatedProducts.length === 0) {
+                html = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">Aucun produit trouvé</td></tr>';
+            } else {
+                paginatedProducts.forEach(product => {
+                     const stockClass = product.Stock > 5 ? 'stock-high' : 
+                                      product.Stock > 0 ? 'stock-medium' : 'stock-low';
+
+                    html += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${product.Designation}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Code}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Famille}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Fornisseur}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm ${stockClass}">${product.Stock}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="number" class="w-20 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary" id="livraison-qte-${product.ID_ARTICLE}" min="1" value="1">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button class="btn-bio-primary px-3 py-1 rounded text-sm" onclick="addProductFromList('${product.ID_ARTICLE}', 'livraison')">
+                                    <i class="fa-solid fa-plus mr-1"></i> Ajouter
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Update pagination buttons
+        function updatePaginationButtons(mode, currentPage, totalPages) {
+            const paginationContainer = document.getElementById(`${mode}-pagination`);
+            if (!paginationContainer) return;
+            
+            // Clear existing buttons except prev/next
+            while (paginationContainer.children.length > 2) {
+                paginationContainer.removeChild(paginationContainer.lastChild);
+            }
+            
+            // Always show first page
+            if (totalPages > 0) {
+                addPageButton(mode, 1, currentPage);
+            }
+            
+            // Show ellipsis if needed
+            if (currentPage > 3) {
+                const ellipsis = document.createElement('span');
+                ellipsis.className = 'px-3 py-1';
+                ellipsis.textContent = '...';
+                paginationContainer.insertBefore(ellipsis, paginationContainer.lastChild);
+            }
+            
+            // Show pages around current page
+            const startPage = Math.max(2, currentPage - 1);
+            const endPage = Math.min(totalPages - 1, currentPage + 1);
+            
+            for (let i = startPage; i <= endPage; i++) {
+                addPageButton(mode, i, currentPage);
+            }
+            
+            // Show ellipsis if needed
+            if (currentPage < totalPages - 2) {
+                const ellipsis = document.createElement('span');
+                ellipsis.className = 'px-3 py-1';
+                ellipsis.textContent = '...';
+                paginationContainer.insertBefore(ellipsis, paginationContainer.lastChild);
+            }
+            
+            // Always show last page if there's more than one page
+            if (totalPages > 1) {
+                addPageButton(mode, totalPages, currentPage);
+            }
+            
+            // Enable/disable prev/next buttons
+            document.getElementById(`${mode}-prev-page`).disabled = currentPage === 1;
+            document.getElementById(`${mode}-next-page`).disabled = currentPage === totalPages;
+        }
+        
+        function addPageButton(mode, pageNumber, currentPage) {
+            const button = document.createElement('button');
+            button.className = `px-3 py-1 border rounded-md ${pageNumber === currentPage ? 'bg-bio-primary text-white border-bio-primary' : 'border-gray-300 hover:bg-gray-50'}`;
+            button.textContent = pageNumber;
+            button.addEventListener('click', () => {
+                if (mode === 'commande') {
+                    currentCommandePage = pageNumber;
+                    loadProductsForCommande(filteredCommandeProducts, pageNumber);
+                } else if (mode === 'reception') {
+                    currentReceptionPage = pageNumber;
+                    loadProductsForReception(filteredReceptionProducts, pageNumber);
+                } else if (mode === 'retour') {
+                    currentRetourPage = pageNumber;
+                    loadProductsForRetour(filteredRetourProducts, pageNumber);
+                } else if (mode === 'livraison') {
+                    currentLivraisonPage = pageNumber;
+                    loadProductsForLivraison(filteredLivraisonProducts, pageNumber);
+                }
+            });
+            
+            const paginationContainer = document.getElementById(`${mode}-pagination`);
+            if (paginationContainer) {
+                paginationContainer.insertBefore(button, paginationContainer.lastChild);
+            }
+        }
+
+        // Add product from list to the selected mode
+        function addProductFromList(productId, mode) {
+            const product = allProducts.find(p => p.ID_ARTICLE === productId);
+            if (!product) return;
+
+            if (mode === 'commande') {
+                const qte = parseInt(document.getElementById(`qte-${productId}`).value) || 1;
+                const price = product.Prix_Vente;
+                
+                const existingProductIndex = commandeProducts.findIndex(p => p.id === productId);
+                if (existingProductIndex >= 0) {
+                    commandeProducts[existingProductIndex].quantite += qte;
+                    commandeProducts[existingProductIndex].total = commandeProducts[existingProductIndex].quantite * price;
+                } else {
+                    commandeProducts.push({
+                        id: product.ID_ARTICLE,
+                        reference: product.Code,
+                        nom: product.Designation,
+                        quantite: qte,
+                        prixUnitaire: price,
+                        total: qte * price,
+                        fournisseur: product.Fornisseur
+                    });
+                }
+                updateSelectedProductsPreview('commande');
+                
+            } else if (mode === 'reception') {
+                const qte = parseInt(document.getElementById(`reception-qte-${productId}`).value) || 1;
+                const prixAchat = product.Prix_Achat || 0;
+                const existingProductIndex = receptionProducts.findIndex(p => p.id === productId);
+                if (existingProductIndex >= 0) {
+                    receptionProducts[existingProductIndex].quantite += qte;
+                    // Update total if needed
+                    receptionProducts[existingProductIndex].total = receptionProducts[existingProductIndex].quantite * prixAchat;
+                } else {
+                    receptionProducts.push({
+                        id: product.ID_ARTICLE,
+                        reference: product.Code,
+                        nom: product.Designation,
+                        quantite: qte,
+                        prixAchat: prixAchat,
+                        total: qte * prixAchat,
+                        fournisseur: product.Fornisseur
+                    });
+                }
+                updateSelectedProductsPreview('reception');
+            } else if (mode === 'retour') {
+                const qte = parseInt(document.getElementById(`retour-qte-${productId}`).value) || 1;
+                const raison = document.getElementById(`retour-raison-${productId}`).value;
+                const prixAchat = product.Prix_Achat || 0;
+                const existingProductIndex = retourProducts.findIndex(p => p.id === productId);
+                if (existingProductIndex >= 0) {
+                    retourProducts[existingProductIndex].quantite += qte;
+                    retourProducts[existingProductIndex].raison = raison;
+                    retourProducts[existingProductIndex].total = retourProducts[existingProductIndex].quantite * prixAchat;
+                } else {
+                    retourProducts.push({
+                        id: product.ID_ARTICLE,
+                        reference: product.Code,
+                        nom: product.Designation,
+                        quantite: qte,
+                        raison: raison,
+                        prixAchat: prixAchat,
+                        total: qte * prixAchat,
+                        fournisseur: product.Fornisseur
+                    });
+                }
+                updateSelectedProductsPreview('retour');
+            } else if (mode === 'livraison') {
+                const qte = parseInt(document.getElementById(`livraison-qte-${productId}`).value) || 1;
+                const prixVente = product.Prix_Vente || 0;
+                const existingProductIndex = livraisonProducts.findIndex(p => p.id === productId);
+                if (existingProductIndex >= 0) {
+                    livraisonProducts[existingProductIndex].quantite += qte;
+                    livraisonProducts[existingProductIndex].total = livraisonProducts[existingProductIndex].quantite * prixVente;
+                } else {
+                    livraisonProducts.push({
+                        id: product.ID_ARTICLE,
+                        reference: product.Code,
+                        nom: product.Designation,
+                        quantite: qte,
+                        prixUnitaire: prixVente, 
+                        total: qte * prixVente, 
+                        fournisseur: product.Fornisseur
+                    });
+                }
+                updateSelectedProductsPreview('livraison');
+            }}
+
+        // Update the selected products preview for a given mode
+        function updateSelectedProductsPreview(mode) {
+            const containerId = `${mode}SelectedProductsPreview`;
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            let products = [];
+            if (mode === 'commande') {
+                products = commandeProducts;
+            } else if (mode === 'reception') {
+                products = receptionProducts;
+            } else if (mode === 'retour') {
+                products = retourProducts;
+            } else if (mode === 'livraison') {
+                products = livraisonProducts;
+            }
+
+            if (products.length === 0) {
+                container.innerHTML = '<div class="text-muted text-center py-3">Aucun produit sélectionné</div>';
+                return;
+            }
+
+            let html = '';
+            products.forEach((product, index) => {
+                html += `
+                    <div class="selected-product-item">
+                        <div>
+                            <strong>${product.nom}</strong> (${product.reference})
+                            <div class="text-sm">
+                                Quantité: ${product.quantite}
+                                ${mode === 'commande' || mode === 'livraison' ? ` | Total: ${product.total.toFixed(2)} MAD` : ''}
+                                ${mode === 'retour' ? ` | Raison: ${product.raison}` : ''}
+                            </div>
+                        </div>
+                        <div class="product-actions">
+                            <button class="btn-bio-outline px-2 py-1 rounded text-sm" onclick="removeProductFromPreview(${index}, '${mode}')">
+                                <i class="fa-solid fa-trash mr-1"></i> Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Remove product from preview and main list
+        function removeProductFromPreview(index, mode) {
+            if (mode === 'commande') {
+                commandeProducts.splice(index, 1);
+            } else if (mode === 'reception') {
+                receptionProducts.splice(index, 1);
+            } else if (mode === 'retour') {
+                retourProducts.splice(index, 1);
+            } else if (mode === 'livraison') {
+                livraisonProducts.splice(index, 1);
+            }
+            updateSelectedProductsPreview(mode);
+            
+            // Show success message
+            showToast(`Produit retiré du bon de ${mode}`);
+        }
+
+        // Fonction pour changer de mode
+        function switchMode(mode) {
+            // Masquer tous les modes
+            document.querySelectorAll('.doc-mode').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Désactiver tous les boutons
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Activer le mode sélectionné
+            document.getElementById(`${mode}-mode`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Generate document based on type (commande, reception, retour, livraison)
+        function generateDocument(type) {
+            event.preventDefault(); // Prevent form submission
+
+            const fournisseurSelect = document.getElementById(`${type}Fournisseur`);
+            const dateInput = document.getElementById(`${type}Date`);
+
+            if (!fournisseurSelect.value) {
+                showToast('Veuillez sélectionner un fournisseur', 'error');
+                return;
+            }
+
+            let products = [];
+            let documentTitle = '';
+            let documentType = '';
+
+            switch(type) {
+                case 'commande':
+                    if (commandeProducts.length === 0) {
+                        showToast('Veuillez ajouter au moins un produit', 'error');
+                        return;
+                    }
+                    products = [...commandeProducts]; // Create a copy
+                    documentTitle = 'BON DE COMMANDE';
+                    documentType = 'commande';
+                    break;
+                case 'reception':
+                    if (receptionProducts.length === 0) {
+                        showToast('Veuillez ajouter au moins un produit', 'error');
+                        return;
+                    }
+                    products = [...receptionProducts]; // Create a copy
+                    documentTitle = 'BON DE RÉCEPTION';
+                    documentType = 'reception';
+                    break;
+                case 'retour':
+                    if (retourProducts.length === 0) {
+                        showToast('Veuillez ajouter au moins un produit', 'error');
+                        return;
+                    }
+                    products = [...retourProducts]; // Create a copy
+                    documentTitle = 'BON DE RETOUR';
+                    documentType = 'retour';
+                    break;
+                case 'livraison':
+                    if (livraisonProducts.length === 0) {
+                        showToast('Veuillez ajouter au moins un produit', 'error');
+                        return;
+                    }
+                    // FIX: Ensure proper product structure for livraison
+                    products = livraisonProducts.map(product => ({
+                        reference: product.reference,
+                        nom: product.nom,
+                        quantite: product.quantite,
+                        prixUnitaire: product.prixUnitaire || 0,
+                        total: product.total || 0
+                    }));
+                    documentTitle = 'BON DE LIVRAISON';
+                    documentType = 'livraison';
+                    break;
+                default:
+                    return;
+            }
+
+            console.log('Products to generate:', products); // Debug log
+
+            // Get fournisseur details
+            const selectedOption = fournisseurSelect.options[fournisseurSelect.selectedIndex];
+            const fournisseur = {
+                name: selectedOption.textContent,
+                ice: selectedOption.getAttribute('data-ice') || 'N/A',
+                address: '',
+                phone: '',
+                city: selectedOption.getAttribute('data-city') || 'N/A'
+            };
+
+            // Generate document number
+            const docNumber = `${type === 'commande' ? 'BC' : type === 'reception' ? 'BR' : type === 'retour' ? 'BRT' : 'BL'}-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+            // Format date
+            const formattedDate = new Date(dateInput.value).toLocaleDateString('fr-FR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+
+            // Store current document data
+            currentDocumentType = documentType;
+            currentDocumentData = {
+                title: documentTitle,
+                number: docNumber,
+                date: formattedDate,
+                fournisseur: fournisseur,
+                products: products,
+                type: documentType
+            };
+
+            console.log('Document data:', currentDocumentData); // Debug log
+
+            // Save to localStorage
+            try {
+                localStorage.setItem('currentDocument', JSON.stringify(currentDocumentData));
+                showToast('Document généré avec succès!', 'success');
+
+                // Open document in new window after a short delay
+                setTimeout(() => {
+                    window.open('doc.html', '_blank');
+                }, 500);
+            } catch (error) {
+                console.error('Error saving document:', error);
+                showToast('Erreur lors de la génération du document', 'error');
+            }
+        }
+
+        // Generate document preview
+        function generateDocumentPreview() {
+            const previewContent = document.getElementById('documentPreviewContent');
+            previewContent.innerHTML = '';
+            
+            let html = `
+                <div class="text-center mb-4">
+                    <h2 class="text-bio-primary" style="font-size: 22px; font-weight: bold;">${currentDocumentData.title}</h2>
+                    <p class="text-muted" style="font-size: 14px;">N° ${currentDocumentData.number}</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <h5 style="font-size: 16px; font-weight: bold; margin-bottom: 8px;">Informations</h5>
+                        <p style="margin-bottom: 4px;"><strong>Fournisseur:</strong> ${currentDocumentData.fournisseur.name}</p>
+                        <p style="margin-bottom: 4px;"><strong>ICE:</strong> ${currentDocumentData.fournisseur.ice}</p>
+                        <p style="margin-bottom: 4px;"><strong>Ville:</strong> ${currentDocumentData.fournisseur.city}</p>
+                        <p style="margin-bottom: 4px;"><strong>Date:</strong> ${currentDocumentData.date}</p>
+                    </div>
+                    <div class="text-right">
+                        <h5 style="font-size: 16px; font-weight: bold; margin-bottom: 8px;">Entreprise</h5>
+                        <p style="margin-bottom: 4px;">BIO ZAGORA<br>
+                        Adresse de l'entreprise<br>
+                        Téléphone: +XXX XX XX XX XX</p>
+                    </div>
+                </div>
+                
+                <table class="w-full border-collapse mb-4">
+                    <thead style="background-color: var(--primary); color: white;">
+                        <tr>
+                            <th style="padding: 12px 10px; text-align: left;">Référence</th>
+                            <th style="padding: 12px 10px; text-align: left;">Produit</th>
+                            <th style="padding: 12px 10px; text-align: center;">Quantité</th>
+            `;
+
+            // Add columns for reception, retour and livraison
+            if (currentDocumentData.type === 'reception' || currentDocumentData.type === 'retour' || currentDocumentData.type === 'livraison') {
+                html += `
+                    <th style="padding: 12px 10px; text-align: right;">Prix Unitaire</th>
+                    <th style="padding: 12px 10px; text-align: right;">Total</th>
+                `;
+            }
+            if (currentDocumentData.type === 'retour') {
+                html += `<th style="padding: 12px 10px; text-align: left;">Raison</th>`;
+            }
+
+            html += `
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            // Add products to table
+            let totalGeneral = 0;
+            currentDocumentData.products.forEach(product => {
+                html += `
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">${product.reference}</td>
+                        <td style="padding: 10px;">${product.nom}</td>
+                        <td style="padding: 10px; text-align: center;">${product.quantite}</td>
+                `;
+                if (currentDocumentData.type === 'reception' || currentDocumentData.type === 'retour' || currentDocumentData.type === 'livraison') {
+                    const prixUnitaire = product.prixUnitaire || product.prixAchat || 0;
+                    const lineTotal = product.total || prixUnitaire * product.quantite;
+                    totalGeneral += lineTotal;
+                    html += `
+                        <td style="padding: 10px; text-align: right;">${prixUnitaire.toFixed(2)} MAD</td>
+                        <td style="padding: 10px; text-align: right;">${lineTotal.toFixed(2)} MAD</td>
+                    `;
+                }
+                if (currentDocumentData.type === 'retour') {
+                    html += `<td style="padding: 10px;">${product.raison || ''}</td>`;
+                }
+                html += `</tr>`;
+            });
+            
+            html += `</tbody>`;
+
+            // Add totals for reception, retour and livraison
+            if (currentDocumentData.type === 'reception' || currentDocumentData.type === 'retour' || currentDocumentData.type === 'livraison') {
+                const colspan = currentDocumentData.type === 'retour' ? 5 : 4;
+                html += `
+                    <tfoot>
+                        <tr style="background-color: var(--primary); color: white;">
+                            <th colspan="${colspan}" style="padding: 12px 10px; text-align: right;">Total Général</th>
+                            <th style="padding: 12px 10px; text-align: right;">${totalGeneral.toFixed(2)} MAD</th>
+                        </tr>
+                    </tfoot>
+                `;
+            }
+
+            html += `
+                </table>
+                <div style="margin-top: 30px; padding-top: 15px; border-top: 1px solid #ddd; text-align: center; font-size: 12px; color: #666;">
+                    <p><strong>Ste ZAGORA HERBES VIP SARL</strong> - DOUAR OLD MOUSSA SIDI TAIBI, KÉNITRA</p>
+                    <p>IF: 20760384 - RC: 81163 à SIDI TAIBI - TEL: 06.61.17.10.05 - ICE: 001899662000010</p>
+                </div>
+            `;
+
+            previewContent.innerHTML = html;
+            document.getElementById('documentPreview').style.display = 'flex';
+        }
+
+        // Close document preview
+        function closeDocumentPreview() {
+            document.getElementById('documentPreview').style.display = 'none';
+        }
+
+        // Print document
+        function printDocument() {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>${currentDocumentData.title}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            h2 { color: #3b8c6e; text-align: center; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th { background-color: #3b8c6e; color: white; padding: 10px; text-align: left; }
+                            td { padding: 8px 10px; border-bottom: 1px solid #ddd; }
+                            .footer { margin-top: 30px; padding-top: 15px; border-top: 1px solid #ddd; text-align: center; font-size: 12px; color: #666; }
+                        </style>
+                    </head>
+                    <body>
+                        ${document.getElementById('documentPreviewContent').innerHTML}
+                        <script>
+                            window.onload = function() {
+                                window.print();
+                                setTimeout(function() { window.close(); }, 100);
+                            };
+                        <\/script>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        // Save document to local storage
+        function saveDocumentToLocal() {
+            try {
+                // Get existing documents from local storage
+                const existingDocuments = JSON.parse(localStorage.getItem('documents')) || [];
+                
+                // Add current document
+                existingDocuments.push(currentDocumentData);
+                
+                // Save back to local storage
+                localStorage.setItem('documents', JSON.stringify(existingDocuments));
+                
+                showToast('Document enregistré avec succès', 'success');
+            } catch (error) {
+                console.error('Error saving document to local storage:', error);
+                showToast('Erreur lors de l\'enregistrement du document', 'error');
+            }
+        }
+        // Toast Notification System
+        function showToast(message, type = 'success', duration = 5000) {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+
+            // Set icon based on type
+            let iconClass;
+            switch(type) {
+                case 'success':
+                    iconClass = 'fa-check-circle';
+                    break;
+                case 'error':
+                    iconClass = 'fa-exclamation-circle';
+                    break;
+                case 'warning':
+                    iconClass = 'fa-exclamation-triangle';
+                    break;
+                default:
+                    iconClass = 'fa-info-circle';
+            }
+
+            toast.innerHTML = `
+                <i class="fas ${iconClass} toast-icon"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close">&times;</button>
+            `;
+
+            // Add to container
+            toastContainer.appendChild(toast);
+
+            // Show toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            // Close button
+            toast.querySelector('.toast-close').addEventListener('click', () => {
+                hideToast(toast);
+            });
+
+            // Auto-hide
+            if (duration > 0) {
+                setTimeout(() => {
+                    hideToast(toast);
+                }, duration);
+            }
+
+            return toast;
+        }
+
+        function hideToast(toast) {
+            toast.classList.remove('show');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }
+
+        // Confirmation Dialog
+        function showConfirmation(message, title = 'Confirmation requise') {
+            return new Promise((resolve) => {
+                const dialog = document.getElementById('confirmation-dialog');
+                const titleEl = document.getElementById('confirmation-title');
+                const messageEl = document.getElementById('confirmation-message');
+                const confirmBtn = document.getElementById('confirmation-confirm');
+                const cancelBtn = document.getElementById('confirmation-cancel');
+
+                // Set content
+                titleEl.textContent = title;
+                messageEl.textContent = message;
+
+                // Show dialog
+                dialog.classList.add('active');
+
+                // Button handlers
+                const cleanUp = () => {
+                    confirmBtn.removeEventListener('click', confirmHandler);
+                    cancelBtn.removeEventListener('click', cancelHandler);
+                    dialog.classList.remove('active');
+                };
+
+                const confirmHandler = () => {
+                    cleanUp();
+                    resolve(true);
+                };
+
+                const cancelHandler = () => {
+                    cleanUp();
+                    resolve(false);
+                };
+
+                confirmBtn.addEventListener('click', confirmHandler);
+                cancelBtn.addEventListener('click', cancelHandler);
+            });
+        }
+    </script>
+</body>
+</html>

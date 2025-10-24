@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commandes | BIO ZAGORA</title>
+    <!-- Bootstrap CSS -->
+    <link href="./css/bootstrap.min.css" rel="stylesheet">
+    <script src="./js/bootstrap.bundle.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <link href="./css/tailwind.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="./css/fontawesome-offline.css" rel="stylesheet">
+    
+    <link rel="shortcut icon" href="/logo.png" type="image/x-icon">
+    <style>
+    :root {
+        --primary: #3b8c6e;
+        --primary-light: rgba(59, 140, 110, 0.1);
+        --primary-dark: #2a6b53;
+        --secondary: #f9a826;
+        --danger: #e74c3c;
+        --warning: #f39c12;
+        --success: #27ae60;
+        --dark: #2d3748;
+        --light: #f7fafc;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f8f9fa;
+    }
+
+    .bg-bio-primary {
+        background-color: var(--primary);
+    }
+
+    .text-bio-primary {
+        color: var(--primary);
+    }
+
+    .border-bio-primary {
+        border-color: var(--primary);
+    }
+
+    .nav-link.active {
+        background-color: var(--primary-light);
+        border-left: 4px solid var(--primary);
+        font-weight: 600;
+    }
+
+    .sidebar {
+        background-color: white;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95)), url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233b8c6e' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: var(--primary-light);
+    }
+
+    .store-header {
+        background: linear-gradient(135deg, var(--primary-light), rgba(255, 255, 255, 0.8));
+        border-left: 4px solid var(--primary);
+        backdrop-filter: blur(10px);
+    }
+
+    .btn-bio-primary {
+        background-color: var(--primary);
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+    .btn-bio-primary:hover {
+        background-color: var(--primary-dark);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-bio-outline {
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        transition: all 0.3s ease;
+    }
+
+    .btn-bio-outline:hover {
+        background-color: var(--primary-light);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Store table container with dynamic height */
+    .store-table-container {
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 0 0 8px 8px;
+        max-height: none;
+    }
+
+    .store-table-container thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f8fafc;
+        z-index: 10;
+    }
+
+    /* Store cards - dynamic height */
+    .store-card {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1.5rem;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    /* Custom scrollbar */
+    .store-table-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .store-table-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    .store-table-container::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 4px;
+    }
+
+    .store-table-container::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-dark);
+    }
+
+    /* Enhanced loading animation */
+    .loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 2rem;
+        background: linear-gradient(135deg, #ffffff, #f8f9fa);
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        margin: 2rem 0;
+    }
+
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #e3e3e3;
+        border-top: 4px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 1rem;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+        color: #666;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    /* Enhanced error messages */
+    .error {
+        background: linear-gradient(135deg, #fff5f5, #fed7d7);
+        border: 2px solid #feb2b2;
+        border-radius: 12px;
+        padding: 3rem 2rem;
+        text-align: center;
+        margin: 2rem 0;
+        box-shadow: 0 8px 25px rgba(254, 178, 178, 0.2);
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    .error-icon {
+        font-size: 4rem;
+        color: #f56565;
+        margin-bottom: 1rem;
+        animation: shake 0.8s ease-in-out;
+    }
+
+    .error-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #c53030;
+        margin-bottom: 0.5rem;
+    }
+
+    .error-message {
+        color: #e53e3e;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    /* Enhanced no orders message */
+    .no-orders {
+        background: linear-gradient(135deg, #f7fafc, #edf2f7);
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 4rem 2rem;
+        text-align: center;
+        margin: 2rem 0;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    .no-orders-icon {
+        font-size: 5rem;
+        color: #a0aec0;
+        margin-bottom: 1.5rem;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .no-orders-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .no-orders-message {
+        color: #718096;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    /* Success message */
+    .success {
+        background: linear-gradient(135deg, #f0fff4, #c6f6d5);
+        border: 2px solid #9ae6b4;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        margin: 1rem 0;
+        box-shadow: 0 8px 25px rgba(154, 230, 180, 0.2);
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    .success-icon {
+        font-size: 3rem;
+        color: #38a169;
+        margin-bottom: 1rem;
+    }
+
+    /* Mobile sidebar styles */
+    @media (max-width: 768px) {
+        .mobile-sidebar {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 85%;
+            height: 100%;
+            z-index: 999;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-sidebar.active {
+            left: 0;
+        }
+
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+        }
+
+        .mobile-overlay.active {
+            display: block;
+        }
+
+        .store-card {
+            height: auto;
+            min-height: auto;
+            max-height: none;
+        }
+
+        .store-table-container {
+            height: auto;
+            max-height: none;
+        }
+
+        .time-group-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .time-group-header .flex {
+            width: 100%;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+        }
+
+        .store-table-container td,
+        .store-table-container th {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+        }
+    }
+
+    /* Dashboard header */
+    .dashboard-header {
+        border-radius: 12px;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Store counter badge */
+    .store-counter {
+        background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+        box-shadow: 0 2px 8px rgba(59, 140, 110, 0.3);
+    }
+
+    /* Professional Toast Notifications */
+    #toast-container {
+        position: fixed;
+        top: 1.5rem;
+        right: 1.5rem;
+        z-index: 1100;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .toast {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        color: white;
+        font-weight: 500;
+        opacity: 0;
+        transform: translateX(120%);
+        transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .toast.show {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .toast-icon {
+        font-size: 1.25rem;
+        margin-right: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    .toast-message {
+        flex-grow: 1;
+        padding-right: 1rem;
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.7);
+        cursor: pointer;
+        font-size: 1rem;
+        transition: color 0.2s;
+    }
+
+    .toast-close:hover {
+        color: white;
+    }
+
+    /* Toast Variants */
+    .toast-success {
+        background-color: #38a169;
+        border-left: 4px solid #2f855a;
+    }
+
+    .toast-error {
+        background-color: #e53e3e;
+        border-left: 4px solid #c53030;
+    }
+
+    .toast-warning {
+        background-color: #dd6b20;
+        border-left: 4px solid #c05621;
+    }
+
+    .toast-info {
+        background-color: #3182ce;
+        border-left: 4px solid #2c5282;
+    }
+
+    /* Confirmation Dialog Styles */
+    #confirmation-dialog {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1050;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    #confirmation-dialog.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .confirmation-content {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        width: 90%;
+        max-width: 400px;
+        padding: 1.5rem;
+        transform: translateY(20px);
+        transition: all 0.3s ease;
+    }
+
+    #confirmation-dialog.active .confirmation-content {
+        transform: translateY(0);
+    }
+
+    .confirmation-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .confirmation-title i {
+        margin-right: 0.75rem;
+        font-size: 1.5rem;
+    }
+
+    .confirmation-message {
+        color: #4a5568;
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+    }
+
+    .confirmation-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+
+    .confirmation-button {
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    #confirmation-cancel {
+        background-color: #f7fafc;
+        color: #4a5568;
+        border: 1px solid #e2e8f0;
+    }
+
+    #confirmation-cancel:hover {
+        background-color: #edf2f7;
+    }
+
+    #confirmation-confirm {
+        background-color: #e53e3e;
+        color: white;
+        border: 1px solid #c53030;
+    }
+
+    #confirmation-confirm:hover {
+        background-color: #c53030;
+    }
+
+    /* Time group sections */
+    .time-group-section {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.5rem;
+        border: 1px solid #e2e8f0;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .time-group-section:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .time-group-header {
+        background: linear-gradient(135deg, var(--primary-light), rgba(255, 255, 255, 0.9));
+        border-left: 4px solid var(--primary);
+        backdrop-filter: blur(10px);
+    }
+
+    .time-groups-container {
+        padding: 0 1rem 1rem 1rem;
+    }
+
+    /* Add some spacing between time groups */
+    .time-group-section:not(:last-child) {
+        margin-bottom: 2rem;
+    }
+
+    /* Adjust table row height for better density */
+    .store-table-container table {
+        border-collapse: collapse;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .store-table-container tbody tr {
+        height: auto;
+    }
+
+    .store-table-container td {
+        padding: 0.5rem 1rem;
+        vertical-align: top;
+    }
+
+    .store-table-container th {
+        padding: 0.75rem 1rem;
+    }
+
+    /* Ensure the table container doesn't have unnecessary scrollbars */
+    .store-table-container:not(.has-scroll) {
+        overflow-y: visible;
+    }
+
+    /* Style for single order tables (very compact) */
+    .store-table-container table:has(tbody tr:only-child) {
+        border-radius: 0 0 8px 8px;
+    }
+
+    /* Style for tables with multiple rows */
+    .store-table-container table:has(tbody tr:nth-child(n+2)) {
+        border-radius: 0;
+    }
+
+    /* Compact tables (1-3 rows) */
+    .compact-table tbody tr {
+        height: 40px;
+    }
+
+    .compact-table td {
+        padding: 0.375rem 1rem;
+    }
+
+    /* Medium tables (4-10 rows) */
+    .medium-table tbody tr {
+        height: 45px;
+    }
+
+    .medium-table td {
+        padding: 0.5rem 1rem;
+    }
+
+    /* Large tables (11+ rows) - enable scrolling */
+    .large-table tbody tr {
+        height: 50px;
+    }
+
+    .store-table-container.has-scroll {
+        max-height: 400px;
+    }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Confirmation Dialog -->
+    <div id="confirmation-dialog">
+        <div class="confirmation-content">
+            <h3 class="confirmation-title">
+                <i class="fas fa-exclamation-circle text-red-500"></i>
+                <span id="confirmation-title">Confirmation requise</span>
+            </h3>
+            <p class="confirmation-message" id="confirmation-message">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div class="confirmation-buttons">
+                <button class="confirmation-button" id="confirmation-cancel">Annuler</button>
+                <button class="confirmation-button" id="confirmation-confirm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+    
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar -->
+        <aside class="sidebar shadow-md w-full md:w-64 md:fixed md:h-full mobile-sidebar" id="sidebar">
+            <div class="p-4 flex justify-between items-center">
+                <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-15">
+                <button id="close-sidebar" class="md:hidden text-gray-500">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="border-t border-gray-200 mt-2"></div>
+            <div class="p-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-bio-primary flex items-center justify-center text-white">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-800" id="user-name">Administrateur</h4>
+                        <span class="text-xs text-gray-500" id="user-role">Admin</span>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 mt-2"></div>
+            <nav class="mt-4">
+                <ul class="space-y-1 px-3">
+                    <li>
+                        <a href="Dashboard.html" id="dash" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-chart-line mr-3 text-gray-500"></i>
+                            <span>Tableau de bord</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="documents.html" id="documents" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-file-alt mr-3 text-gray-500"></i>
+                            <span>Documents</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="orders.html" id="ord" class="nav-link active flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-clipboard-list mr-3 text-bio-primary"></i>
+                            <span>Commandes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="products.html" id="products" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-box mr-3 text-gray-500"></i>
+                            <span>Produits</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="fornisseurs.html" id="forn" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-truck mr-3 text-gray-500"></i>
+                            <span>Fournisseurs</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="invoices.html" id="inv" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-file-invoice mr-3 text-gray-500"></i>
+                            <span>Factures</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="p-4 md:absolute md:bottom-0 w-full md:w-64">
+                <button id="logout-btn" class="w-full flex items-center justify-center px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-all">
+                    <i class="fa-solid fa-sign-out-alt mr-2"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="md:ml-64 flex-1 p-4">
+            <div class="container mx-auto px-2">
+                <!-- Mobile Header -->
+                <div class="md:hidden flex justify-between items-center mb-4">
+                    <button id="open-sidebar" class="text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-8">
+                    <button id="mobile-refresh" class="text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-sync-alt"></i>
+                    </button>
+                </div>
+                
+                <!-- Header -->
+                <div class="dashboard-header p-4 mb-6">
+                    <div class="flex flex-col md:flex-row justify-between items-center">
+                        <div class="mb-4 md:mb-0">
+                            <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+                                <i class="fa-solid fa-clipboard-list text-bio-primary mr-2"></i>
+                                Gestion des Commandes
+                            </h1>
+                            <p class="text-gray-500 text-sm">Visualisez et gérez les commandes par magasin</p>
+                        </div>
+                        
+                        <!-- Date Filter -->
+                        <div class="date-filter flex items-center bg-gray-50 rounded-lg px-4 py-2 border border-gray-200">
+                            <label for="filter-date" class="text-gray-700 font-medium mr-3">Filtrer par date:</label>
+                            <input type="date" id="filter-date" name="filter-date" 
+                                class="border-gray-300 rounded-md shadow-sm focus:border-green-500 focus:ring focus:ring-green-200 focus:ring-opacity-50">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders Summary -->
+                <div class="bg-white rounded-lg shadow-sm p-4 mb-6">
+                    <div class="flex flex-wrap items-center justify-between">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-2 md:mb-0">
+                            <i class="fa-solid fa-clipboard-list text-bio-primary mr-2"></i>
+                            Aperçu des Commandes
+                        </h2>
+                        <div class="flex items-center">
+                            <span class="text-sm text-gray-600 mr-3">Total des commandes:</span>
+                            <span id="total-orders-count" class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Orders Tables -->
+                <div class="tables space-y-4">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <div class="loading-text">Chargement des commandes...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+    <script>
+
+        // Function to load orders
+        function loadOrders(filterDate = '') {
+            const tablesContainer = document.querySelector('.tables');
+            tablesContainer.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">Chargement des commandes...</div>
+                </div>
+            `;
+            
+            const url = filterDate 
+                ? `http://192.168.0.244:3000/get-orders-2?date=${encodeURIComponent(filterDate)}` 
+                : 'http://192.168.0.244:3000/get-orders-2';
+            
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        tablesContainer.innerHTML = '';
+
+                        const stores = ['Rabat', 'Tanger', 'Salé', 'Kénitra', 'Laayoune'];
+                        let totalOrdersCount = 0;
+
+                        stores.forEach(store => {
+                            const storeOrders = data.orders[store] || [];
+                            if (storeOrders.length > 0) {
+                                totalOrdersCount += storeOrders.length;
+
+                                // Group orders by exact time (including seconds)
+                                const ordersByExactTime = groupOrdersByExactTime(storeOrders);
+
+                                // Create store card
+                                const storeCard = document.createElement('div');
+                                storeCard.className = 'store-card';
+
+                                // Store header
+                                const storeHeader = document.createElement('div');
+                                storeHeader.className = 'store-header p-4 flex flex-wrap justify-between items-center';
+                                storeHeader.innerHTML = `
+                                    <h2 class="text-lg font-semibold text-gray-800 mb-2 md:mb-0 flex items-center">
+                                        <i class="fa-solid fa-store mr-2 text-bio-primary"></i>
+                                        <span class="store-name">${store}</span>
+                                        <span class="store-counter">${storeOrders.length}</span>
+                                    </h2>
+                                `;
+                                storeCard.appendChild(storeHeader);
+                                
+                                // Create container for time groups
+                                const timeGroupsContainer = document.createElement('div');
+                                timeGroupsContainer.className = 'time-groups-container';
+                                
+                                // Create sections for each time group (newest first)
+                                Object.entries(ordersByExactTime).forEach(([time, orders]) => {
+                                    // Create time group section
+                                    const timeGroupSection = document.createElement('div');
+                                    timeGroupSection.className = 'time-group-section mb-6 border border-gray-200 rounded-lg overflow-hidden';
+
+                                    // Time group header with buttons
+                                    const timeGroupHeader = document.createElement('div');
+                                    timeGroupHeader.className = 'time-group-header bg-gray-50 p-4 flex flex-wrap justify-between items-center border-b border-gray-200';
+                                    timeGroupHeader.innerHTML = `
+                                        <h3 class="text-md font-semibold text-gray-700 flex items-center">
+                                            <i class="fa-solid fa-clock mr-2 text-bio-primary"></i>
+                                            Commandé à ${time}
+                                        </h3>
+                                        <div class="flex space-x-2 mt-2 md:mt-0">
+                                            <button class="bon-btn btn-bio-outline px-4 py-2 rounded-lg flex items-center">
+                                                <i class="fa-solid fa-file-export mr-2"></i>
+                                                Bon de Livraison
+                                            </button>
+                                            <button class="supplier-btn btn-bio-primary px-4 py-2 rounded-lg flex items-center">
+                                                <i class="fa-solid fa-print mr-2"></i>
+                                                Par Fournisseur
+                                            </button>
+                                        </div>
+                                    `;
+                                    timeGroupSection.appendChild(timeGroupHeader);
+                                    
+                                    // Create table container with fixed height
+                                    const tableContainer = document.createElement('div');
+                                    tableContainer.className = 'store-table-container';
+                                    
+                                    const table = document.createElement('table');
+                                    table.className = 'w-full';
+                                    
+                                    // Table header
+                                    const thead = document.createElement('thead');
+                                    thead.innerHTML = `
+                                        <tr class="bg-gray-50">
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Série</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        </tr>
+                                    `;
+                                    
+                                    // Table body
+                                    const tbody = document.createElement('tbody');
+                                    tbody.className = 'orders';
+                                    
+                                    // Add rows for orders in this time group
+                                    orders.forEach(order => {
+                                        const row = document.createElement('tr');
+                                        row.className = 'border-b border-gray-200 hover:bg-gray-50 transition-colors';
+                                        row.innerHTML = `
+                                            <td class="px-4 py-3 text-sm font-medium text-gray-900">${order.serie}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-700">${order.produit}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-700">${order.quantite}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-500">${order.date}</td>
+                                        `;
+                                        tbody.appendChild(row);
+                                    });
+
+                                    table.appendChild(thead);
+                                    table.appendChild(tbody);
+                                    tableContainer.appendChild(table);
+                                    timeGroupSection.appendChild(tableContainer);
+
+                                    timeGroupsContainer.appendChild(timeGroupSection);
+                                });
+
+                                storeCard.appendChild(timeGroupsContainer);
+                                tablesContainer.appendChild(storeCard);
+                            }
+                        });
+
+                        // Update total orders count
+                        document.getElementById('total-orders-count').textContent = totalOrdersCount;
+
+                        if (tablesContainer.children.length === 0) {
+                            tablesContainer.innerHTML = `
+                                <div class="no-orders">
+                                    <div class="no-orders-icon">
+                                        <i class="fa-solid fa-clipboard-check"></i>
+                                    </div>
+                                    <h3 class="no-orders-title">Aucune commande trouvée</h3>
+                                    <p class="no-orders-message">Aucune commande trouvée pour la date sélectionnée.<br>Essayez de sélectionner une autre date ou vérifiez votre connexion.</p>
+                                </div>
+                            `;
+                        }
+                    } else {
+                        tablesContainer.innerHTML = `
+                            <div class="error">
+                                <div class="error-icon">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                                <h3 class="error-title">Erreur de chargement</h3>
+                                <p class="error-message">${data.message || 'Échec du chargement des commandes'}</p>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching orders:', error);
+                    tablesContainer.innerHTML = `
+                        <div class="error">
+                            <div class="error-icon">
+                                <i class="fa-solid fa-wifi text-red-400"></i>
+                            </div>
+                            <h3 class="error-title">Erreur de connexion</h3>
+                            <p class="error-message">Impossible de charger les commandes. Vérifiez votre connexion Internet et réessayez.</p>
+                        </div>
+                    `;
+                });
+        }
+
+        // Function to group orders by exact time (including seconds)
+        function groupOrdersByExactTime(orders) {
+            const groups = {};
+
+            // Sort orders by created_at descending (newest first)
+            const sortedOrders = [...orders].sort((a, b) => {
+                return new Date(b.created_at) - new Date(a.created_at);
+            });
+
+            sortedOrders.forEach(order => {
+                // Use the exact time including seconds from the database
+                const time = order.order_time || new Date(order.created_at).toLocaleTimeString('fr-FR', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+
+                if (!groups[time]) {
+                    groups[time] = [];
+                }
+
+                groups[time].push(order);
+            });
+
+            return groups;
+        }
+
+
+
+        // Initialize date filter and load orders
+        document.addEventListener('DOMContentLoaded', () => {
+            const filterDateInput = document.getElementById('filter-date');
+            const today = new Date().toISOString().split('T')[0];
+            filterDateInput.value = today;
+            loadOrders(today);
+        
+            // Date filter change event
+            filterDateInput.addEventListener('change', (event) => {
+                loadOrders(event.target.value);
+            });
+            
+            // Mobile sidebar toggle
+            document.getElementById('open-sidebar').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.add('active');
+                document.getElementById('mobile-overlay').classList.add('active');
+            });
+            
+            document.getElementById('close-sidebar').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.remove('active');
+                document.getElementById('mobile-overlay').classList.remove('active');
+            });
+            
+            document.getElementById('mobile-overlay').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.remove('active');
+                this.classList.remove('active');
+            });
+            
+            // Mobile refresh button
+            document.getElementById('mobile-refresh').addEventListener('click', function() {
+                loadOrders(document.getElementById('filter-date').value);
+            });
+        });
+    
+        // Logout functionality
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            // Optionally show a confirmation dialog before logging out
+            const confirmed = await showConfirmation('Êtes-vous sûr de vouloir vous déconnecter ?', 'Déconnexion');
+            if (confirmed) {
+                window.electronAPI.send('logout');
+            }
+        });
+
+        // Handle Electron IPC
+        if (window.electronAPI) {
+            // Send the store orders to the 'bon.html' window when the button is clicked
+            document.addEventListener('click', (event) => {
+                // Handle "Bon de Livraison" button
+                if (event.target && (event.target.classList.contains('bon-btn') || event.target.closest('.bon-btn'))) {
+                    const timeGroupSection = event.target.closest('.time-group-section');
+                    const storeElement = event.target.closest('.store-card').querySelector('.store-name');
+                    const store = storeElement.textContent.trim();
+                
+                    const ordersTable = timeGroupSection.querySelector('tbody.orders');
+                    const orders = Array.from(ordersTable.querySelectorAll('tr')).map(row => {
+                        const cells = row.querySelectorAll('td');
+                        return {
+                            serie: cells[0].textContent,
+                            produit: cells[1].textContent,
+                            quantite: cells[2].textContent,
+                        };
+                    });
+                
+                    window.electronAPI.send('open-bon-window', { store, orders });
+                }
+            
+                // Handle "Par Fournisseur" button
+                if (event.target && (event.target.classList.contains('supplier-btn') || event.target.closest('.supplier-btn'))) {
+                    const timeGroupSection = event.target.closest('.time-group-section');
+                    const storeElement = event.target.closest('.store-card').querySelector('.store-name');
+                    const store = storeElement.textContent.trim();
+                
+                    const ordersTable = timeGroupSection.querySelector('tbody.orders');
+                    const orders = Array.from(ordersTable.querySelectorAll('tr')).map(row => {
+                        const cells = row.querySelectorAll('td');
+                        return {
+                            serie: cells[0].textContent,
+                            produit: cells[1].textContent,
+                            quantite: cells[2].textContent,
+                        };
+                    });
+                
+                    fetch('http://192.168.0.244:3000/api/products')
+                        .then(response => response.json())
+                        .then(products => {
+                            const ordersBySupplier = {};
+                        
+                            orders.forEach(order => {
+                                const product = products.find(p => p.Designation === order.produit);
+                                const supplier = product ? product.Fornisseur : 'Inconnu';
+                            
+                                if (!ordersBySupplier[supplier]) {
+                                    ordersBySupplier[supplier] = [];
+                                }
+                            
+                                ordersBySupplier[supplier].push(order);
+                            });
+                        
+                            window.electronAPI.send('open-supplier-window', { 
+                                store, 
+                                ordersBySupplier 
+                            });
+                        })
+                        .catch(error => {
+                            console.error('Error fetching products:', error);
+                            showToast('Erreur lors de la récupération des informations fournisseur', 'error');
+                        });
+                }
+            });
+        } else {
+            console.error('Electron API not available - buttons will not work');
+            // Show error message to user
+            document.addEventListener('DOMContentLoaded', () => {
+                showToast('Erreur: API Electron non disponible. Les boutons ne fonctionneront pas.', 'error', 0);
+            });
+        }
+        // Toast Notification System
+        function showToast(message, type = 'success', duration = 5000) {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+
+            // Set icon based on type
+            let iconClass;
+            switch(type) {
+                case 'success':
+                    iconClass = 'fa-check-circle';
+                    break;
+                case 'error':
+                    iconClass = 'fa-exclamation-circle';
+                    break;
+                case 'warning':
+                    iconClass = 'fa-exclamation-triangle';
+                    break;
+                default:
+                    iconClass = 'fa-info-circle';
+            }
+
+            toast.innerHTML = `
+                <i class="fas ${iconClass} toast-icon"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close">&times;</button>
+            `;
+
+            // Add to container
+            toastContainer.appendChild(toast);
+
+            // Show toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            // Close button
+            toast.querySelector('.toast-close').addEventListener('click', () => {
+                hideToast(toast);
+            });
+
+            // Auto-hide
+            if (duration > 0) {
+                setTimeout(() => {
+                    hideToast(toast);
+                }, duration);
+            }
+
+            return toast;
+        }
+
+        function hideToast(toast) {
+            toast.classList.remove('show');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }
+
+        // Confirmation Dialog
+        function showConfirmation(message, title = 'Confirmation requise') {
+            return new Promise((resolve) => {
+                const dialog = document.getElementById('confirmation-dialog');
+                const titleEl = document.getElementById('confirmation-title');
+                const messageEl = document.getElementById('confirmation-message');
+                const confirmBtn = document.getElementById('confirmation-confirm');
+                const cancelBtn = document.getElementById('confirmation-cancel');
+
+                // Set content
+                titleEl.textContent = title;
+                messageEl.textContent = message;
+
+                // Show dialog
+                dialog.classList.add('active');
+
+                // Button handlers
+                const cleanUp = () => {
+                    confirmBtn.removeEventListener('click', confirmHandler);
+                    cancelBtn.removeEventListener('click', cancelHandler);
+                    dialog.classList.remove('active');
+                };
+
+                const confirmHandler = () => {
+                    cleanUp();
+                    resolve(true);
+                };
+
+                const cancelHandler = () => {
+                    cleanUp();
+                    resolve(false);
+                };
+
+                confirmBtn.addEventListener('click', confirmHandler);
+                cancelBtn.addEventListener('click', cancelHandler);
+            });
+        }
+    </script>
+</body>
+</html>

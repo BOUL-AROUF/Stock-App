@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <title>Générateur de Bon de Livraison</title>
+    <style>
+        :root {
+            --primary: #3b8c6e;
+            --primary-light: rgba(59, 140, 110, 0.1);
+            --primary-dark: #2a6b53;
+            --secondary: #f9a826;
+            --text-color: #333;
+            --border-color: #ddd;
+            --status-in-stock: #4CAF50;
+            --status-pending: #FFC107;
+            --status-out-of-stock: #F44336;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px 0;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            gap: 10px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .invoice-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .invoice-container {
+            width: 21cm;
+            background-color: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .page-container {
+            width: 21cm;
+            min-height: 29.7cm;
+            padding: 2cm 1.5cm;
+            background-color: white;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            page-break-after: always;
+            box-sizing: border-box;
+        }
+
+        .page-container:last-child {
+            page-break-after: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 15px;
+        }
+
+        .logo {
+            height: 70px;
+            max-width: 200px;
+            object-fit: contain;
+        }
+
+        .invoice-info {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .invoice-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .invoice-details {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .store-info {
+            border: 2px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+        }
+
+        .store-info p {
+            margin: 4px 0;
+            font-size: 13px;
+            line-height: 1.3;
+        }
+
+        .store-name {
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--primary-dark);
+            margin-bottom: 8px !important;
+        }
+
+        .continuation-header {
+            margin-bottom: 20px;
+            text-align: right;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        .continuation-header .invoice-title {
+            font-size: 18px;
+        }
+
+        .table-container {
+            flex: 1;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        th:first-child { width: 15%; }
+        th:nth-child(2) { width: 50%; }
+        th:nth-child(3) { width: 15%; }
+        th:nth-child(4) { width: 20%; }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .status-in-stock {
+            color: var(--status-in-stock);
+            font-weight: bold;
+        }
+
+        .status-pending {
+            color: var(--status-pending);
+            font-weight: bold;
+        }
+
+        .status-out-of-stock {
+            color: var(--status-out-of-stock);
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            font-size: 10px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* Custom alert styling */
+        .custom-alert {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 25px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in 4s forwards;
+            max-width: 400px;
+        }
+
+        .alert-success {
+            background-color: #4CAF50;
+        }
+
+        .alert-error {
+            background-color: #F44336;
+        }
+
+        .alert-warning {
+            background-color: #FFC107;
+            color: #333;
+        }
+
+        @keyframes slideIn {
+            from { top: -80px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .loading-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media print {
+            body {
+                background-color: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+            
+            .controls {
+                display: none !important;
+            }
+            
+            .invoice-container {
+                box-shadow: none !important;
+                margin: 0 !important;
+            }
+            
+            .page-container {
+                margin: 0 !important;
+                padding: 1cm !important;
+                page-break-after: always !important;
+                box-shadow: none !important;
+            }
+            
+            .page-container:last-child {
+                page-break-after: auto !important;
+            }
+            
+            th {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                background-color: var(--primary) !important;
+                color: white !important;
+            }
+            
+            .status-in-stock {
+                color: var(--status-in-stock) !important;
+            }
+            
+            .status-pending {
+                color: var(--status-pending) !important;
+            }
+            
+            .status-out-of-stock {
+                color: var(--status-out-of-stock) !important;
+            }
+            
+            tr:nth-child(even) {
+                background-color: #f9f9f9 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            @page {
+                size: A4;
+                margin: 1cm;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .invoice-container {
+                width: 95%;
+                margin: 0 auto;
+            }
+            
+            .page-container {
+                width: 100%;
+                padding: 1cm 0.5cm;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .invoice-info {
+                text-align: center;
+            }
+            
+            table {
+                font-size: 10px;
+            }
+            
+            th, td {
+                padding: 6px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <button id="saveInvoice" class="btn btn-primary">
+            <i class="fas fa-save"></i> Enregistrer et Imprimer
+        </button>
+        <button id="printOnly" class="btn btn-secondary">
+            <i class="fas fa-print"></i> Imprimer seulement
+        </button>
+    </div>
+
+    <div class="invoice-wrapper">
+        <div id="invoiceContent" class="invoice-container">
+            <!-- Content will be generated here -->
+        </div>
+    </div>
+
+    <script>
+        // Store details in French
+        const storeDetails = {
+            "Rabat": {
+                name: "Nakhelat benhada",
+                ice: "000192328000039",
+                address: "55 AV OULD OUMIER AGDAL, RABAT",
+                phone: "0537682366",
+                city: "Rabat"
+            },
+            "Tanger": {
+                name: "ZAGORA HERBES VIP SARL",
+                ice: "001899662000010",
+                address: "N°86, Rue Mohammed V, à côté de la Place des Nations, Tanger",
+                phone: "0539941789",
+                city: "Tanger"
+            },
+            "Kénitra": {
+                name: "Nakhelat benhada",
+                ice: "000192328000039",
+                address: "Bloc D N°36, Maghreb El-Arabi, Double voie, Ouled Wagih, Kenitra",
+                phone: "05373584727",
+                city: "Kénitra"
+            },
+            "Laayoune": {
+                name: "AGAMAN BIO",
+                ice: "003523816000097",
+                address: "Rue Al-Samara, en face de Marjan Al-Oyoun",
+                phone: "0528997426",
+                city: "Laayoune"
+            },
+            "Default": {
+                name: "Nakhelat benhada",
+                ice: "000192328000039",
+                address: "N°36, rue Lalla Asmaa Tabrikt, Salé",
+                phone: "0664133512",
+                city: "Salé"
+            }
+        };
+
+        // Global variables
+        let currentInvoiceData = null;
+
+        // Show loading overlay
+        function showLoading(message = 'Traitement en cours...') {
+            const overlay = document.createElement('div');
+            overlay.className = 'loading-overlay';
+            overlay.innerHTML = `
+                <div class="loading-content">
+                    <div class="spinner"></div>
+                    <div>${message}</div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            return overlay;
+        }
+
+        // Hide loading overlay
+        function hideLoading(overlay) {
+            if (overlay && overlay.parentNode) {
+                overlay.parentNode.removeChild(overlay);
+            }
+        }
+
+        // Show styled alert message
+        function showAlert(message, type = 'success') {
+            // Remove existing alerts
+            document.querySelectorAll('.custom-alert').forEach(alert => alert.remove());
+            
+            const alert = document.createElement('div');
+            alert.className = `custom-alert alert-${type}`;
+            alert.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-exclamation-triangle'}"></i>
+                ${message}
+            `;
+            document.body.appendChild(alert);
+            
+            // Remove alert after animation
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 4500);
+        }
+
+        // Format date in French style
+        function formatFrenchDate(date) {
+            const options = { 
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return new Date(date).toLocaleDateString('fr-FR', options);
+        }
+
+        // Generate a random invoice number in BL-2025-XXXX format
+        function generateInvoiceNumber() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            return `BL-${year}-${randomNum}`;
+        }
+
+        // Get status class based on status text
+        function getStatusClass(status) {
+            if (!status) return 'status-pending';
+            status = status.toLowerCase();
+            if (status.includes('en stock')) return 'status-in-stock';
+            if (status.includes('rupture')) return 'status-out-of-stock';
+            return 'status-pending';
+        }
+
+        // Create a page with header, table content, and footer
+        function createPage(invoiceNumber, invoiceDate, store, orders, isFirstPage, isLastPage) {
+            const pageContainer = document.createElement('div');
+            pageContainer.className = 'page-container';
+            
+            // Add header to first page only
+            if (isFirstPage) {
+                const header = document.createElement('div');
+                header.className = 'header';
+                header.innerHTML = `
+                    <img src="./Untitled-1-01.png" class="logo" alt="Logo BIO ZAGORA" onerror="this.style.display='none'">
+                    <div class="invoice-info">
+                        <div class="invoice-title">BON DE LIVRAISON</div>
+                        <div class="invoice-details">
+                            <div><strong>N°:</strong> ${invoiceNumber}</div>
+                            <div><strong>Date:</strong> ${invoiceDate}</div>
+                        </div>
+                    </div>
+                `;
+                pageContainer.appendChild(header);
+                
+                // Add store info to first page only
+                const storeInfo = document.createElement('div');
+                storeInfo.className = 'store-info';
+                storeInfo.innerHTML = `
+                    <p class="store-name">${store.name}</p>
+                    <p><strong>ICE:</strong> ${store.ice}</p>
+                    <p><strong>Adresse:</strong> ${store.address}</p>
+                    <p><strong>Téléphone:</strong> ${store.phone}</p>
+                    <p><strong>Ville:</strong> ${store.city}</p>
+                `;
+                pageContainer.appendChild(storeInfo);
+            } else {
+                // For continuation pages, add a simple header
+                const continuationHeader = document.createElement('div');
+                continuationHeader.className = 'continuation-header';
+                continuationHeader.innerHTML = `
+                    <div class="invoice-title">BON DE LIVRAISON (Suite)</div>
+                    <div class="invoice-details">
+                        <div><strong>N°:</strong> ${invoiceNumber}</div>
+                        <div><strong>Date:</strong> ${invoiceDate}</div>
+                    </div>
+                `;
+                pageContainer.appendChild(continuationHeader);
+            }
+            
+            // Add table container
+            const tableContainer = document.createElement('div');
+            tableContainer.className = 'table-container';
+            
+            const table = document.createElement('table');
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Série</th>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${orders.map(order => `
+                        <tr>
+                            <td>${order.serie || 'N/A'}</td>
+                            <td>${order.produit || 'Produit inconnu'}</td>
+                            <td style="text-align: center;">${order.quantite || 0}</td>
+                            <td class="${getStatusClass(order.status)}">${order.status || 'En attente'}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            `;
+            
+            tableContainer.appendChild(table);
+            pageContainer.appendChild(tableContainer);
+            
+            // Add footer only to the last page
+            if (isLastPage) {
+                const footer = document.createElement('div');
+                footer.className = 'footer';
+                footer.innerHTML = `
+                    <p><strong>Ste ZAGORA HERBES VIP SARL</strong> - DOUAR OLD MOUSSA SIDI TAIBI, KÉNITRA</p>
+                    <p>IF: 20760384 - RC: 81163 à SIDI TAIBI - TEL: 06.61.17.10.05 - ICE: 001899662000010</p>
+                `;
+                pageContainer.appendChild(footer);
+            }
+            
+            return pageContainer;
+        }
+
+        // Load data and create paginated content
+        function loadDataAndCreatePages() {
+            const container = document.getElementById('invoiceContent');
+            container.innerHTML = '';
+            
+            // Get data from localStorage or use sample data for testing
+            const storeName = JSON.parse(localStorage.getItem('store'))?.[0]?.storname || 'Default';
+            let orders = JSON.parse(localStorage.getItem('ordersData')) || [];
+            
+            // If no orders, create sample data for testing
+            if (orders.length === 0) {
+                orders = [
+                    { serie: 'S001', produit: 'Produit Test 1', quantite: 10, status: 'En stock' },
+                    { serie: 'S002', produit: 'Produit Test 2', quantite: 5, status: 'En attente' },
+                    { serie: 'S003', produit: 'Produit Test 3', quantite: 15, status: 'Rupture de stock' }
+                ];
+            }
+            
+            // Set invoice info
+            const invoiceNumber = generateInvoiceNumber();
+            const invoiceDate = formatFrenchDate(new Date());
+            const store = storeDetails[storeName] || storeDetails['Default'];
+            
+            // Calculate rows per page (accounting for header, footer, and spacing)
+            const rowsPerPage = 18; // Set to 20 rows per page
+            const pageCount = Math.ceil(orders.length / rowsPerPage);
+            
+            for (let i = 0; i < pageCount; i++) {
+                const start = i * rowsPerPage;
+                const end = start + rowsPerPage;
+                const pageOrders = orders.slice(start, end);
+                
+                const isFirstPage = i === 0;
+                const isLastPage = i === pageCount - 1;
+                const page = createPage(invoiceNumber, invoiceDate, store, pageOrders, isFirstPage, isLastPage);
+                
+                container.appendChild(page);
+            }
+            
+            // If there are no orders, ensure we create at least one page with a footer
+            if (orders.length === 0) {
+                const page = createPage(invoiceNumber, invoiceDate, store, [], true, true);
+                container.appendChild(page);
+            }
+            
+            // Store current data globally
+            currentInvoiceData = {
+                storeName,
+                invoiceNumber,
+                invoiceDate,
+                orders,
+                store,
+                pageCount: Math.max(pageCount, 1)
+            };
+            
+            return currentInvoiceData;
+        }
+
+        // Enhanced print function with better browser compatibility
+        function printInvoice() {
+            const printWindow = window.open('', '_blank');
+            const invoiceContent = document.getElementById('invoiceContent').innerHTML;
+            const styles = document.querySelector('style').innerHTML;
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Bon de Livraison - ${currentInvoiceData.invoiceNumber}</title>
+                    <style>${styles}</style>
+                </head>
+                <body style="margin: 0; padding: 0;">
+                    <div class="invoice-container" style="width: 100%; box-shadow: none;">
+                        ${invoiceContent}
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            
+            // Wait for content to load then print
+            printWindow.onload = function() {
+                setTimeout(() => {
+                    printWindow.focus();
+                    printWindow.print();
+                    printWindow.close();
+                }, 500);
+            };
+        }
+
+        // Generate PDF with improved quality and pagination
+        async function generatePDF() {
+            const loadingOverlay = showLoading('Génération du PDF...');
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4',
+                    compress: true
+                });
+
+                const pages = document.querySelectorAll('.page-container');
+                
+                for (let i = 0; i < pages.length; i++) {
+                    const page = pages[i];
+                    
+                    // Temporarily adjust page for better PDF rendering
+                    const originalWidth = page.style.width;
+                    const originalPadding = page.style.padding;
+                    
+                    page.style.width = '794px'; // A4 width in pixels at 96 DPI
+                    page.style.padding = '60px 40px';
+                    
+                    // Use html2canvas with optimized settings
+                    const canvas = await html2canvas(page, {
+                        scale: 1.5, // Reduced scale for better performance
+                        logging: false,
+                        useCORS: true,
+                        allowTaint: false,
+                        backgroundColor: '#FFFFFF',
+                        imageTimeout: 10000,
+                        removeContainer: true,
+                        width: 794,
+                        height: 1123, // A4 height in pixels
+                        windowWidth: 794,
+                        windowHeight: 1123
+                    });
+                    
+                    // Restore original styles
+                    page.style.width = originalWidth;
+                    page.style.padding = originalPadding;
+                    
+                    // Convert to image and add to PDF
+                    const imgData = canvas.toDataURL('image/jpeg', 0.9);
+                    const imgWidth = 190; // A4 width minus margins
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                    
+                    if (i > 0) {
+                        doc.addPage();
+                    }
+                    
+                    doc.addImage(imgData, 'JPEG', 10, 10, imgWidth, Math.min(imgHeight, 277));
+                }
+
+                hideLoading(loadingOverlay);
+                return doc.output('blob');
+                
+            } catch (error) {
+                hideLoading(loadingOverlay);
+                throw error;
+            }
+        }
+
+        // Save invoice to database
+        async function saveInvoiceToDatabase() {
+            const saveBtn = document.getElementById('saveInvoice');
+            const maxPdfSizeMB = 5;
+
+            try {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement...';
+            
+                if (!currentInvoiceData) {
+                    throw new Error('Aucune donnée de facture disponible');
+                }
+
+                const pdfBlob = await generatePDF();
+                const pdfSizeMB = pdfBlob.size / (1024 * 1024);
+                
+                console.log(`PDF size: ${pdfSizeMB.toFixed(2)} MB`);
+
+                if (pdfSizeMB > maxPdfSizeMB) {
+                    throw new Error(`PDF trop volumineux (${pdfSizeMB.toFixed(2)} MB). Maximum: ${maxPdfSizeMB} MB.`);
+                }
+
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enregistrement...';
+            
+                const formData = new FormData();
+                formData.append('store', currentInvoiceData.storeName);
+                formData.append('date', new Date().toISOString());
+                formData.append('type', 'Bon de livraison');
+                formData.append('file', pdfBlob, `BL_${currentInvoiceData.storeName}_${currentInvoiceData.invoiceNumber.replace(/\s/g, '_')}.pdf`);
+            
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 45000);
+            
+                const response = await fetch('http://192.168.0.244:3000/save-invoice', {
+                    method: 'POST',
+                    body: formData,
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+            
+                if (!response.ok) {
+                    const result = await response.json().catch(() => ({}));
+                    throw new Error(result.message || `Erreur serveur: ${response.status}`);
+                }
+
+                const result = await response.json();
+                showAlert(`Bon de livraison enregistré avec succès! ID: ${result.invoiceId}`, 'success');
+                
+                // Print after successful save
+                setTimeout(() => {
+                    printInvoice();
+                }, 1000);
+            
+            } catch (error) {
+                console.error('Save error:', error);
+
+                if (error.name === 'AbortError') {
+                    showAlert('Délai d\'attente dépassé. Vérifiez votre connexion.', 'error');
+                } else {
+                    showAlert(`Erreur: ${error.message}`, 'error');
+                }
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> Enregistrer et Imprimer';
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load Font Awesome for icons
+            const faScript = document.createElement('script');
+            faScript.src = 'https://kit.fontawesome.com/a076d05399.js';
+            faScript.crossOrigin = 'anonymous';
+            document.head.appendChild(faScript);
+            
+            // Initialize invoice
+            loadDataAndCreatePages();
+            
+            // Event listeners
+            document.getElementById('saveInvoice').addEventListener('click', saveInvoiceToDatabase);
+            document.getElementById('printOnly').addEventListener('click', printInvoice);
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                clearTimeout(window.resizeTimeout);
+                window.resizeTimeout = setTimeout(() => {
+                    loadDataAndCreatePages();
+                }, 250);
+            });
+        });
+
+        // Global error handler
+        window.addEventListener('error', (event) => {
+            console.error('Global error:', event.error);
+            showAlert('Une erreur inattendue s\'est produite', 'error');
+        });
+    </script>
+</body>
+</html>

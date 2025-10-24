@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord | BIO ZAGORA</title>
+    <!-- jQuery -->
+    <script src="./js/jquery.min.js"></script>
+
+    <!-- Bootstrap CSS -->
+    <link href="./css/bootstrap.min.css" rel="stylesheet">
+    <script src="./js/bootstrap.bundle.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <link href="./css/tailwind.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="./css/fontawesome-offline.css" rel="stylesheet">
+
+    <!-- SheetJS -->
+    <script src="./js/xlsx.full.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="./js/chart.min.js"></script>
+
+    <!-- Moment.js -->
+    <script src="./js/moment.min.js"></script>
+
+    <!-- Date Range Picker -->
+    <link rel="stylesheet" href="./css/daterangepicker.css">
+    <script src="./js/daterangepicker.min.js"></script>
+    
+    <link rel="shortcut icon" href="/logo.png" type="image/x-icon">
+    <style>
+        :root {
+            --primary: #3b8c6e;
+            --primary-light: rgba(59, 140, 110, 0.1);
+            --primary-dark: #2a6b53;
+            --secondary: #f9a826;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #27ae60;
+            --dark: #2d3748;
+            --light: #f7fafc;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .bg-bio-primary {
+            background-color: var(--primary);
+        }
+        
+        .text-bio-primary {
+            color: var(--primary);
+        }
+        
+        .border-bio-primary {
+            border-color: var(--primary);
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            font-weight: 600;
+        }
+        
+        .sidebar {
+            background-color: white;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95)), url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233b8c6e' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .store-header {
+            background: linear-gradient(135deg, var(--primary-light), rgba(255, 255, 255, 0.8));
+            border-left: 4px solid var(--primary);
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-bio-primary {
+            background-color: var(--primary);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-bio-primary:hover {
+            background-color: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-bio-outline {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-bio-outline:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Dashboard Cards */
+        .stat-card {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: none;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header-gradient {
+            background: linear-gradient(120deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 12px 12px 0 0;
+            padding: 15px 20px;
+        }
+        
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        /* Status badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-en-stock {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-rupture {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .status-faible {
+            background-color: #fff8e1;
+            color: #f57f17;
+        }
+        
+        .status-expired {
+            background-color: #f5e8e8;
+            color: #c62828;
+        }
+        
+        /* Dashboard header */
+        .dashboard-header {
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Loading animation */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            margin: 2rem 0;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e3e3e3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #666;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        /* Mobile sidebar styles */
+        @media (max-width: 768px) {
+            .mobile-sidebar {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 85%;
+                height: 100%;
+                z-index: 999;
+                transition: all 0.3s ease;
+            }
+            
+            .mobile-sidebar.active {
+                left: 0;
+            }
+            
+            .mobile-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 998;
+            }
+            
+            .mobile-overlay.active {
+                display: block;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+        }
+        
+        /* Animation classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Product rank styling */
+        .product-rank {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .rank-1 {
+            background-color: #FFD700;
+            color: #5D4037;
+        }
+        
+        .rank-2 {
+            background-color: #C0C0C0;
+            color: #424242;
+        }
+        
+        .rank-3 {
+            background-color: #CD7F32;
+            color: #3E2723;
+        }
+        
+        .rank-other {
+            background-color: #ECEFF1;
+            color: #546E7A;
+        }
+        
+        /* Scrollable tables */
+        .scrollable-table {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        
+        .scrollable-table thead th {
+            position: sticky;
+            top: 0;
+            background-color: #f8fafc;
+            z-index: 10;
+        }
+        
+        /* Custom scrollbar */
+        .scrollable-table::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .scrollable-table::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .scrollable-table::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        
+        .scrollable-table::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Date range picker customization */
+        .daterangepicker {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .daterangepicker td.active, .daterangepicker td.active:hover {
+            background-color: var(--primary);
+        }
+        
+        .daterangepicker .drp-buttons .btn {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .daterangepicker .drp-buttons .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Tooltip styles */
+        .tooltip-trigger {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+        
+        .tooltip-trigger .tooltip-content {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+            font-weight: normal;
+        }
+        
+        .tooltip-trigger:hover .tooltip-content {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Badge styles */
+        .badge {
+            display: inline-block;
+            padding: 0.25em 0.4em;
+            font-size: 75%;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+        }
+
+        .badge-primary {
+            color: #fff;
+            background-color: var(--primary);
+        }
+
+        .badge-secondary {
+            color: #fff;
+            background-color: #6c757d;
+        }
+
+        .badge-success {
+            color: #fff;
+            background-color: #28a745;
+        }
+
+        .badge-danger {
+            color: #fff;
+            background-color: #dc3545;
+        }
+
+        .badge-warning {
+            color: #212529;
+            background-color: #ffc107;
+        }
+
+        .badge-info {
+            color: #fff;
+            background-color: #17a2b8;
+        }
+
+        .badge-light {
+            color: #212529;
+            background-color: #f8f9fa;
+        }
+
+        .badge-dark {
+            color: #fff;
+            background-color: #343a40;
+        }
+
+        /* Reason badge styles */
+        .reason-badge {
+            display: inline-block;
+            margin: 2px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            background-color: #e9ecef;
+            color: #495057;
+        }
+        /* Professional Toast Notifications */
+        #toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 1100;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .toast {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            color: white;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(120%);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast-icon {
+            font-size: 1.25rem;
+            margin-right: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .toast-message {
+            flex-grow: 1;
+            padding-right: 1rem;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .toast-close:hover {
+            color: white;
+        }
+
+        /* Toast Variants */
+        .toast-success {
+            background-color: #38a169;
+            border-left: 4px solid #2f855a;
+        }
+
+        .toast-error {
+            background-color: #e53e3e;
+            border-left: 4px solid #c53030;
+        }
+
+        .toast-warning {
+            background-color: #dd6b20;
+            border-left: 4px solid #c05621;
+        }
+
+        .toast-info {
+            background-color: #3182ce;
+            border-left: 4px solid #2c5282;
+        }
+        /* Confirmation Dialog Styles */
+        #confirmation-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        #confirmation-dialog.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .confirmation-content {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+            padding: 1.5rem;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        #confirmation-dialog.active .confirmation-content {
+            transform: translateY(0);
+        }
+
+        .confirmation-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .confirmation-title i {
+            margin-right: 0.75rem;
+            font-size: 1.5rem;
+        }
+
+        .confirmation-message {
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .confirmation-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .confirmation-button {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        #confirmation-cancel {
+            background-color: #f7fafc;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+
+        #confirmation-cancel:hover {
+            background-color: #edf2f7;
+        }
+
+        #confirmation-confirm {
+            background-color: #e53e3e;
+            color: white;
+            border: 1px solid #c53030;
+        }
+
+        #confirmation-confirm:hover {
+            background-color: #c53030;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+        <!-- Confirmation Dialog -->
+    <div id="confirmation-dialog">
+        <div class="confirmation-content">
+            <h3 class="confirmation-title">
+                <i class="fas fa-exclamation-circle text-red-500"></i>
+                <span id="confirmation-title">Confirmation requise</span>
+            </h3>
+            <p class="confirmation-message" id="confirmation-message">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div class="confirmation-buttons">
+                <button class="confirmation-button" id="confirmation-cancel">Annuler</button>
+                <button class="confirmation-button" id="confirmation-confirm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+    
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar -->
+        <aside class="sidebar shadow-md w-full md:w-64 md:fixed md:h-full mobile-sidebar" id="sidebar">
+            <div class="p-4 flex justify-between items-center">
+                <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-15">
+                <button id="close-sidebar" class="md:hidden text-gray-500">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="border-t border-gray-200 mt-2"></div>
+            <div class="p-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-bio-primary flex items-center justify-center text-white">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-800" id="user-name">Administrateur</h4>
+                        <span class="text-xs text-gray-500" id="user-role">Admin</span>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 mt-2"></div>
+            <nav class="mt-4">
+                <ul class="space-y-1 px-3">
+                    <li>
+                        <a href="Dashboard.html" id="dash" class="nav-link active flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-chart-line mr-3 text-bio-primary"></i>
+                            <span>Tableau de bord</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="documents.html" id="documents" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-file-alt mr-3 text-gray-500"></i>
+                            <span>Documents</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="orders.html" id="ord" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-clipboard-list mr-3 text-gray-500"></i>
+                            <span>Commandes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="products.html" id="products" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-box mr-3 text-gray-500"></i>
+                            <span>Produits</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="fornisseurs.html" id="forn" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-truck mr-3 text-gray-500"></i>
+                            <span>Fournisseurs</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="invoices.html" id="inv" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-file-invoice mr-3 text-gray-500"></i>
+                            <span>Factures</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="p-4 md:absolute md:bottom-0 w-full md:w-64">
+                <button id="logout-btn" class="w-full flex items-center justify-center px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-all">
+                    <i class="fa-solid fa-sign-out-alt mr-2"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="md:ml-64 flex-1 p-4">
+            <div class="container mx-auto px-2">
+                <!-- Mobile Header -->
+                <div class="md:hidden flex justify-between items-center mb-4">
+                    <button id="open-sidebar" class="text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-8">
+                    <button id="mobile-refresh" class="text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-sync-alt"></i>
+                    </button>
+                </div>
+                
+                <!-- Header -->
+                <div class="dashboard-header p-4 mb-6">
+                    <div class="flex flex-col md:flex-row justify-between items-center">
+                        <div class="mb-4 md:mb-0">
+                            <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+                                <i class="fa-solid fa-chart-line text-bio-primary mr-2"></i>
+                                Tableau de Bord
+                            </h1>
+                            <p class="text-gray-500 text-sm">Aperçu global de votre gestion de stock</p>
+                        </div>
+                        
+                        <!-- Date Filter -->
+                        <div class="flex items-center space-x-2">
+                            <input type="text" id="product-search" class="form-control px-3 py-2 rounded border" placeholder="Rechercher un produit...">
+                            <input type="text" id="date-range" class="form-control px-3 py-2 rounded border" style="width: 220px;">
+                            <button id="export-dashboard" class="btn-bio-primary px-4 py-2 rounded-lg flex items-center">
+                                <i class="fa-solid fa-file-export mr-2"></i>
+                                Exporter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white rounded-lg shadow-sm stat-card overflow-hidden">
+                        <div class="card-header-gradient">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">Produits Totaux</h3>
+                                <div class="tooltip-trigger">
+                                    <i class="fa-solid fa-circle-info text-xs"></i>
+                                    <div class="tooltip-content">Nombre total de produits dans l'inventaire</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-2xl font-bold" id="total-products">--</p>
+                                </div>
+                                <div class="bg-green-100 p-3 rounded-full">
+                                    <i class="fa-solid fa-box text-2xl text-green-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-sm stat-card overflow-hidden">
+                        <div class="card-header-gradient">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">En Rupture</h3>
+                                <div class="tooltip-trigger">
+                                    <i class="fa-solid fa-circle-info text-xs"></i>
+                                    <div class="tooltip-content">Produits actuellement en rupture de stock</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-2xl font-bold" id="out-of-stock-count">--</p>
+                                </div>
+                                <div class="bg-red-100 p-3 rounded-full">
+                                    <i class="fa-solid fa-triangle-exclamation text-2xl text-red-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-sm stat-card overflow-hidden">
+                        <div class="card-header-gradient">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">Faible Stock</h3>
+                                <div class="tooltip-trigger">
+                                    <i class="fa-solid fa-circle-info text-xs"></i>
+                                    <div class="tooltip-content">Produits avec stock inférieur au seuil d'alerte</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-2xl font-bold" id="low-stock-count">--</p>
+                                </div>
+                                <div class="bg-yellow-100 p-3 rounded-full">
+                                    <i class="fa-solid fa-exclamation text-2xl text-yellow-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-sm stat-card overflow-hidden">
+                        <div class="card-header-gradient">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">Produits Expirés</h3>
+                                <div class="tooltip-trigger">
+                                    <i class="fa-solid fa-circle-info text-xs"></i>
+                                    <div class="tooltip-content">Produits avec date d'expiration dépassée</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-2xl font-bold" id="expired-count">--</p>
+                                </div>
+                                <div class="bg-red-100 p-3 rounded-full">
+                                    <i class="fa-solid fa-clock-rotate-left text-2xl text-red-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Stock Status Chart -->
+                    <div class="bg-white rounded-lg shadow-sm p-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-boxes-stacked text-bio-primary mr-2"></i>
+                                État du Stock
+                            </h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="stockChart"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2 bg-green-50 rounded">
+                                <span class="text-sm font-medium text-green-800">En Stock</span>
+                                <span class="block text-lg font-bold" id="in-stock-count">0</span>
+                            </div>
+                            <div class="p-2 bg-yellow-50 rounded">
+                                <span class="text-sm font-medium text-yellow-800">Faible Stock</span>
+                                <span class="block text-lg font-bold" id="low-stock-chart-count">0</span>
+                            </div>
+                            <div class="p-2 bg-red-50 rounded">
+                                <span class="text-sm font-medium text-red-800">En Rupture</span>
+                                <span class="block text-lg font-bold" id="out-stock-count">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Movement Types Chart -->
+                    <div class="bg-white rounded-lg shadow-sm p-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-arrows-up-down-left-right text-bio-primary mr-2"></i>
+                                Types de Mouvements
+                            </h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="movementChart"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2 bg-blue-50 rounded">
+                                <span class="text-sm font-medium text-blue-800">Entrées</span>
+                                <span class="block text-lg font-bold" id="in-movements">0</span>
+                            </div>
+                            <div class="p-2 bg-purple-50 rounded">
+                                <span class="text-sm font-medium text-purple-800">Sorties</span>
+                                <span class="block text-lg font-bold" id="out-movements">0</span>
+                            </div>
+                            <div class="p-2 bg-orange-50 rounded">
+                                <span class="text-sm font-medium text-orange-800">Commandes</span>
+                                <span class="block text-lg font-bold" id="cmd-movements">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Alerts -->
+                <div class="bg-white rounded-lg shadow-sm mb-6 overflow-hidden">
+                    <div class="p-4 store-header border-b border-gray-200 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-800">
+                            <i class="fa-solid fa-bell text-red-500 mr-2"></i>
+                            Alertes de Stock
+                        </h2>
+                        <button id="view-all-alerts" class="btn-bio-outline px-3 py-1 text-sm rounded">
+                            Voir tout <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="stock-alerts">
+                            <!-- Stock alert cards will be dynamically inserted here -->
+                            <div class="col-span-3 text-center py-8 text-gray-500">
+                                <i class="fa-solid fa-spinner fa-spin fa-2x mb-3"></i>
+                                <p>Chargement des alertes...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders and Top Products -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Recent Orders -->
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                        <div class="p-4 store-header border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-clipboard-list text-bio-primary mr-2"></i>
+                                Commandes Récentes
+                            </h2>
+                        </div>
+                        <div class="scrollable-table">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Magasin</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-orders">
+                                    <tr>
+                                        <td colspan="4" class="px-4 py-6 text-center text-gray-500">
+                                            <i class="fa-solid fa-spinner fa-spin fa-lg mb-3"></i>
+                                            <p>Chargement des commandes...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Top Selling Products -->
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                        <div class="p-4 store-header border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-star text-bio-primary mr-2"></i>
+                                Produits les Plus Vendus
+                            </h2>
+                        </div>
+                        <div class="scrollable-table">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité Vendue</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dernière Vente</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="top-products">
+                                    <tr>
+                                        <td colspan="4" class="px-4 py-6 text-center text-gray-500">
+                                            <i class="fa-solid fa-spinner fa-spin fa-lg mb-3"></i>
+                                            <p>Chargement des produits...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Least Selling Products and Movement Summary -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Least Selling Products -->
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                        <div class="p-4 store-header border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-arrow-down text-bio-primary mr-2"></i>
+                                Produits les Moins Vendus
+                            </h2>
+                        </div>
+                        <div class="scrollable-table">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité Vendue</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dernière Vente</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="least-products">
+                                    <tr>
+                                        <td colspan="4" class="px-4 py-6 text-center text-gray-500">
+                                            <i class="fa-solid fa-spinner fa-spin fa-lg mb-3"></i>
+                                            <p>Chargement des produits...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Movement Summary -->
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                        <div class="p-4 store-header border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-chart-bar text-bio-primary mr-2"></i>
+                                Résumé des Mouvements
+                            </h2>
+                        </div>
+                        <div class="scrollable-table">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Commandes</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Entrées</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sorties</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Raisons</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="movement-summary">
+                                    <tr>
+                                        <td colspan="5" class="px-4 py-6 text-center text-gray-500">
+                                            <i class="fa-solid fa-spinner fa-spin fa-lg mb-3"></i>
+                                            <p>Chargement des mouvements...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <div class="toast-container" id="toast-container"></div>
+    <script>
+
+
+        // Global variables
+        let stockChart, movementChart;
+        let allProducts = [];
+        let stockAlerts = [];
+        let recentOrders = [];
+        let productMovements = [];
+        let dateRange = 'today';
+        let searchTerm = '';
+        let dateStart = moment().format('YYYY-MM-DD');
+        let dateEnd = moment().format('YYYY-MM-DD');
+        
+        // Initialize date range picker
+        function initDateRangePicker() {
+            const today = moment();
+            const startOfMonth = moment().startOf('month');
+            const endOfMonth = moment().endOf('month');
+            const startOfWeek = moment().startOf('week');
+            const endOfWeek = moment().endOf('week');
+
+            $('#date-range').daterangepicker({
+                startDate: today,
+                endDate: today,
+                ranges: {
+                    "Aujourd'hui": [moment(), moment()],
+                    "Hier": [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    "Cette Semaine": [startOfWeek, endOfWeek],
+                    "Ce Mois": [startOfMonth, endOfMonth],
+                    "Mois Dernier": [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+                    "Cette Année": [moment().startOf('year'), moment().endOf('year')],
+                    "Année Dernière": [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')]
+                },
+                locale: {
+                    format: 'DD/MM/YYYY',
+                    applyLabel: 'Appliquer',
+                    cancelLabel: 'Annuler',
+                    fromLabel: 'De',
+                    toLabel: 'À',
+                    customRangeLabel: 'Personnalisé',
+                    daysOfWeek: ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'],
+                    monthNames: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
+                    firstDay: 1
+                },
+                opens: 'left',
+                autoUpdateInput: true
+            }, function(start, end, label) {
+                dateRange = label;
+                dateStart = start.format('YYYY-MM-DD');
+                dateEnd = end.format('YYYY-MM-DD');
+                loadDashboardData();
+            });
+            
+            $('#date-range').on('apply.daterangepicker', function(ev, picker) {
+                dateRange = picker.chosenLabel;
+                dateStart = picker.startDate.format('YYYY-MM-DD');
+                dateEnd = picker.endDate.format('YYYY-MM-DD');
+                loadDashboardData();
+            });
+        }
+        
+        // Initialize charts
+        function initCharts() {
+            const stockCtx = document.getElementById('stockChart')?.getContext('2d');
+            const movementCtx = document.getElementById('movementChart')?.getContext('2d');
+            
+            if (stockCtx) {
+                stockChart = new Chart(stockCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['En Stock', 'Faible Stock', 'En Rupture'],
+                        datasets: [{
+                            data: [0, 0, 0],
+                            backgroundColor: [
+                                '#3b8c6e',
+                                '#f9a826',
+                                '#e74c3c'
+                            ],
+                            borderWidth: 0,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw || 0;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = Math.round((value / total) * 100);
+                                        return `${label}: ${value} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            if (movementCtx) {
+                movementChart = new Chart(movementCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Entrées', 'Sorties', 'Commandes'],
+                        datasets: [{
+                            label: 'Nombre de Mouvements',
+                            data: [0, 0, 0],
+                            backgroundColor: [
+                                '#3b8c6e',
+                                '#f9a826',
+                                '#e74c3c'
+                            ],
+                            borderWidth: 0,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR');
+        }
+        
+        // Format date with time
+        function formatDateTime(dateString) {
+            if (!dateString) return 'N/A';
+            
+            const date = new Date(dateString);
+            return date.toLocaleString('fr-FR');
+        }
+        
+        // Check if a date is within 6 months from now
+        function isExpiringSoon(expiryDate) {
+            if (!expiryDate) return false;
+            
+            const today = new Date();
+            const sixMonthsFromNow = new Date();
+            sixMonthsFromNow.setMonth(sixMonthsFromNow.getMonth() + 6);
+            
+            const expiry = new Date(expiryDate);
+            return expiry <= sixMonthsFromNow && expiry >= today;
+        }
+        
+        // Check if a date is expired
+        function isExpired(expiryDate) {
+            if (!expiryDate) return false;
+            
+            const today = new Date();
+            const expiry = new Date(expiryDate);
+            return expiry < today;
+        }
+        
+        // Format reasons for display
+        function formatReasons(reasonsString) {
+            if (!reasonsString) return '';
+            
+            const reasons = reasonsString.split('; ').filter(r => r);
+            return reasons.map(reason => 
+                `<span class="reason-badge">${reason}</span>`
+            ).join(' ');
+        }
+        
+        // Load all dashboard data
+        async function loadDashboardData() {
+            try {
+                // Show loading state
+                document.getElementById('stock-alerts').innerHTML = `
+                    <div class="col-span-3 text-center py-8 text-gray-500">
+                        <i class="fa-solid fa-spinner fa-spin fa-2x mb-3"></i>
+                        <p>Chargement des données...</p>
+                    </div>
+                `;
+                
+                // Build query parameters
+                const params = new URLSearchParams();
+                params.append('start', dateStart);
+                params.append('end', dateEnd);
+                if (searchTerm) params.append('search', searchTerm);
+                
+                // Fetch all data in parallel
+                const [productsResponse, ordersResponse, movementsResponse, summaryResponse] = await Promise.all([
+                    fetch('http://192.168.0.244:3000/api/products'),
+                    fetch(`http://192.168.0.244:3000/api/orders/recent?${params}`),
+                    fetch(`http://192.168.0.244:3000/api/movements?${params}`),
+                    fetch(`http://192.168.0.244:3000/api/movements/summary?${params}`)
+                ]);
+                
+                if (!productsResponse.ok) throw new Error('Failed to load products');
+                if (!ordersResponse.ok) throw new Error('Failed to load orders');
+                if (!movementsResponse.ok) throw new Error('Failed to load movements');
+                if (!summaryResponse.ok) throw new Error('Failed to load movement summary');
+                
+                allProducts = await productsResponse.json();
+                recentOrders = await ordersResponse.json();
+                productMovements = await movementsResponse.json();
+                const movementSummary = await summaryResponse.json();
+                
+                // Update all dashboard components
+                updateStatistics();
+                updateCharts();
+                loadStockAlerts();
+                loadRecentOrders();
+                loadTopAndLeastProducts();
+                loadMovementSummary(movementSummary);
+                
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                document.getElementById('stock-alerts').innerHTML = `
+                    <div class="col-span-3 p-4 bg-red-50 rounded-lg text-center">
+                        <i class="fa-solid fa-triangle-exclamation text-red-500 text-xl mb-2"></i>
+                        <p class="text-red-700">Erreur de chargement des données</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Update statistics cards
+        function updateStatistics() {
+            document.getElementById('total-products').textContent = allProducts.length.toLocaleString();
+            
+            const outOfStockItems = allProducts.filter(product => product.Stock <= 0);
+            document.getElementById('out-of-stock-count').textContent = outOfStockItems.length.toLocaleString();
+            
+            const lowStockItems = allProducts.filter(product => product.Stock > 0 && product.Stock <= 5);
+            document.getElementById('low-stock-count').textContent = lowStockItems.length.toLocaleString();
+            
+            const expiredItems = allProducts.filter(product => isExpired(product.Date_Expiration));
+            document.getElementById('expired-count').textContent = expiredItems.length.toLocaleString();
+        }
+        
+        // Update charts with data
+        function updateCharts() {
+            if (!stockChart || !movementChart) return;
+            
+            // Stock chart data
+            const inStockCount = allProducts.filter(p => p.Stock > 5).length;
+            const lowStockCount = allProducts.filter(p => p.Stock > 0 && p.Stock <= 5).length;
+            const outOfStockCount = allProducts.filter(p => p.Stock <= 0).length;
+            
+            stockChart.data.datasets[0].data = [inStockCount, lowStockCount, outOfStockCount];
+            
+            // Update the counts display
+            document.getElementById('in-stock-count').textContent = inStockCount;
+            document.getElementById('low-stock-chart-count').textContent = lowStockCount;
+            document.getElementById('out-stock-count').textContent = outOfStockCount;
+            
+            // Movement chart data
+            const inMovements = productMovements.filter(m => m.movement_type === 'IN').length;
+            const outMovements = productMovements.filter(m => m.movement_type === 'OUT').length;
+            const cmdMovements = productMovements.filter(m => m.movement_type === 'CMD').length;
+            
+            movementChart.data.datasets[0].data = [inMovements, outMovements, cmdMovements];
+            
+            // Update movement counts
+            document.getElementById('in-movements').textContent = inMovements;
+            document.getElementById('out-movements').textContent = outMovements;
+            document.getElementById('cmd-movements').textContent = cmdMovements;
+            
+            // Update charts
+            stockChart.update();
+            movementChart.update();
+        }
+        
+        // Load stock alerts
+        function loadStockAlerts() {
+            // Include both low stock and expiring products in alerts
+            stockAlerts = allProducts.filter(product => 
+                product.Stock <= 5 || // Low stock or out of stock
+                isExpiringSoon(product.Date_Expiration) || // Expiring soon
+                isExpired(product.Date_Expiration) // Expired
+            ).slice(0, 6); // Limit to 6 alerts for dashboard
+            
+            const alertsContainer = document.getElementById('stock-alerts');
+            alertsContainer.innerHTML = '';
+            
+            if (stockAlerts.length === 0) {
+                alertsContainer.innerHTML = `
+                    <div class="col-span-3 p-4 bg-green-50 rounded-lg text-center">
+                        <i class="fa-solid fa-check-circle text-green-500 text-xl mb-2"></i>
+                        <p class="text-green-700">Aucune alerte de stock pour le moment.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            stockAlerts.forEach(product => {
+                let alertLevel = '';
+                let alertIcon = '';
+                let alertTitle = '';
+                let alertMessage = '';
+                
+                if (isExpired(product.Date_Expiration)) {
+                    alertLevel = 'high';
+                    alertIcon = 'fa-triangle-exclamation text-red-600';
+                    alertTitle = 'Produit expiré';
+                    alertMessage = `Expiré le ${formatDate(product.Date_Expiration)}`;
+                } else if (isExpiringSoon(product.Date_Expiration)) {
+                    alertLevel = 'medium';
+                    alertIcon = 'fa-exclamation text-yellow-600';
+                    alertTitle = 'Produit expire bientôt';
+                    alertMessage = `Expire le ${formatDate(product.Date_Expiration)}`;
+                } else if (product.Stock <= 0) {
+                    alertLevel = 'high';
+                    alertIcon = 'fa-triangle-exclamation text-red-600';
+                    alertTitle = 'Rupture de stock';
+                    alertMessage = 'Stock: 0';
+                } else if (product.Stock <= 5) {
+                    alertLevel = 'medium';
+                    alertIcon = 'fa-exclamation text-yellow-600';
+                    alertTitle = 'Stock faible';
+                    alertMessage = `Stock: ${product.Stock}`;
+                }
+                
+                const alertCard = document.createElement('div');
+                alertCard.className = `p-4 rounded-lg ${alertLevel === 'high' ? 'bg-red-50 border-l-4 border-red-500' : alertLevel === 'medium' ? 'bg-yellow-50 border-l-4 border-yellow-500' : 'bg-green-50 border-l-4 border-green-500'}`;
+                alertCard.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="mr-2">
+                            <i class="fa-solid ${alertIcon} text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold">${product.Designation}</h4>
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="text-sm">${alertMessage}</span>
+                                <span class="text-sm ${alertLevel === 'high' ? 'text-red-600' : alertLevel === 'medium' ? 'text-yellow-600' : 'text-green-600'} font-bold">${alertTitle}</span>
+                            </div>
+                            ${product.Stock <= 5 ? `
+                            <div class="mt-3 flex items-center">
+                                <input type="number" class="form-control restock-input" id="restock-${product.ID_ARTICLE}" min="1" value="10">
+                                <span class="text-sm text-gray-500 mx-2">unités</span>
+                                <button class="btn-bio-primary px-3 py-1 text-sm rounded restock-btn" data-id="${product.ID_ARTICLE}">
+                                    <i class="fa-solid fa-plus mr-1"></i> Réappro.
+                                </button>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                alertsContainer.appendChild(alertCard);
+            });
+        }
+        
+        // Load recent orders
+        function loadRecentOrders() {
+            const ordersContainer = document.getElementById('recent-orders');
+            ordersContainer.innerHTML = '';
+            
+            const recentOrdersToShow = recentOrders.slice(0, 10); // Show last 10 orders
+            
+            if (recentOrdersToShow.length === 0) {
+                ordersContainer.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="px-4 py-6 text-center text-gray-500">
+                            <i class="fa-solid fa-inbox text-2xl mb-3 text-gray-400"></i>
+                            <p>Aucune commande récente</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            recentOrdersToShow.forEach(order => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-200 hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-4 py-3 text-sm text-gray-700">${formatDate(order.date)}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">${order.magasin || 'N/A'}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">${order.produit || 'N/A'}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">${order.quantite || '0'}</td>
+                `;
+                ordersContainer.appendChild(row);
+            });
+        }
+        
+        // Load top and least selling products
+        function loadTopAndLeastProducts() {
+            // Group OUT movements by product
+            const productSales = {};
+            
+            productMovements.forEach(movement => {
+                if (movement.movement_type === 'OUT') {
+                    if (!productSales[movement.id_article]) {
+                        productSales[movement.id_article] = {
+                            product: allProducts.find(p => p.ID_ARTICLE === movement.id_article)?.Designation || 'Produit inconnu',
+                            total: 0,
+                            lastDate: movement.Date
+                        };
+                    }
+                    productSales[movement.id_article].total += movement.quantity;
+                    if (new Date(movement.Date) > new Date(productSales[movement.id_article].lastDate)) {
+                        productSales[movement.id_article].lastDate = movement.Date;
+                    }
+                }
+            });
+            
+            // Convert to array for sorting
+            const salesArray = Object.entries(productSales).map(([id, data]) => ({
+                id,
+                ...data
+            }));
+            
+            // Find top selling products (OUT movements)
+            const topProducts = [...salesArray]
+                .sort((a, b) => b.total - a.total)
+                .slice(0, 5);
+            
+            // Find least selling products (OUT movements)
+            const leastProducts = [...salesArray]
+                .sort((a, b) => a.total - b.total)
+                .slice(0, 5);
+            
+            // Update top products table
+            const topProductsContainer = document.getElementById('top-products');
+            topProductsContainer.innerHTML = '';
+            
+            if (topProducts.length === 0) {
+                topProductsContainer.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="px-4 py-6 text-center text-gray-500">
+                            <i class="fa-solid fa-inbox text-2xl mb-3 text-gray-400"></i>
+                            <p>Aucune donnée de vente</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                topProducts.forEach((product, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b border-gray-200 hover:bg-gray-50';
+                    row.innerHTML = `
+                        <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                            <span class="product-rank ${index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : 'rank-other'}">${index + 1}</span>
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${product.product}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${product.total}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${formatDate(product.lastDate)}</td>
+                    `;
+                    topProductsContainer.appendChild(row);
+                });
+            }
+            
+            // Update least products table
+            const leastProductsContainer = document.getElementById('least-products');
+            leastProductsContainer.innerHTML = '';
+            
+            if (leastProducts.length === 0) {
+                leastProductsContainer.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="px-4 py-6 text-center text-gray-500">
+                            <i class="fa-solid fa-inbox text-2xl mb-3 text-gray-400"></i>
+                            <p>Aucune donnée de vente</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                leastProducts.forEach((product, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b border-gray-200 hover:bg-gray-50';
+                    row.innerHTML = `
+                        <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                            <span class="product-rank rank-other">${index + 1}</span>
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${product.product}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${product.total}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${formatDate(product.lastDate)}</td>
+                    `;
+                    leastProductsContainer.appendChild(row);
+                });
+            }
+        }
+        
+        // Load movement summary
+        function loadMovementSummary(summaryData) {
+            const movementSummaryContainer = document.getElementById('movement-summary');
+            movementSummaryContainer.innerHTML = '';
+            
+            if (summaryData.length === 0) {
+                movementSummaryContainer.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-4 py-6 text-center text-gray-500">
+                            <i class="fa-solid fa-inbox text-2xl mb-3 text-gray-400"></i>
+                            <p>Aucun mouvement enregistré</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            summaryData.slice(0, 10).forEach(item => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-200 hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-4 py-3 text-sm text-gray-700">${item.product_name || 'N/A'}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">${item.total_cmd || 0}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">${item.total_in || 0}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">${item.total_out || 0}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">
+                        ${formatReasons(item.cmd_reasons)}
+                        ${formatReasons(item.in_reasons)}
+                        ${formatReasons(item.out_reasons)}
+                    </td>
+                `;
+                movementSummaryContainer.appendChild(row);
+            });
+        }
+        
+        // Export dashboard data to Excel
+        function exportDashboardData() {
+            try {
+                // Prepare data for export
+                const workbook = XLSX.utils.book_new();
+                
+                // 1. Products data
+                const productsData = allProducts.map(product => ({
+                    'ID': product.ID_ARTICLE,
+                    'Code': product.Code,
+                    'Produit': product.Designation,
+                    'Catégorie': product.Famille,
+                    'Fournisseur': product.Fornisseur,
+                    'Stock': product.Stock,
+                    'Prix Achat': product.Prix_Achat,
+                    'Prix Vente': product.Prix_Vente,
+                    'Date Expiration': formatDate(product.Date_Expiration),
+                    'Statut': product.Stock > 5 ? 'En Stock' : product.Stock > 0 ? 'Stock Faible' : 'Rupture'
+                }));
+                
+                const productsSheet = XLSX.utils.json_to_sheet(productsData);
+                XLSX.utils.book_append_sheet(workbook, productsSheet, 'Produits');
+                
+                // 2. Recent orders
+                const ordersData = recentOrders.map(order => ({
+                    'Date': formatDate(order.date),
+                    'Magasin': order.store,
+                    'Produit': order.produit,
+                    'Quantité': order.quantite,
+                    'Série': order.serie
+                }));
+                
+                const ordersSheet = XLSX.utils.json_to_sheet(ordersData);
+                XLSX.utils.book_append_sheet(workbook, ordersSheet, 'Commandes');
+                
+                // 3. Product movements summary
+                const movementsData = productMovements.map(movement => ({
+                    'Produit': allProducts.find(p => p.ID_ARTICLE === movement.id_article)?.Designation || 'Produit inconnu',
+                    'Type': movement.movement_type === 'IN' ? 'Entrée' : movement.movement_type === 'OUT' ? 'Sortie' : 'Commande',
+                    'Quantité': movement.quantity,
+                    'Magasin': movement.store,
+                    'Destination': movement.destination,
+                    'Raison': movement.reason,
+                    'Date': formatDate(movement.Date)
+                }));
+                
+                const movementsSheet = XLSX.utils.json_to_sheet(movementsData);
+                XLSX.utils.book_append_sheet(workbook, movementsSheet, 'Mouvements');
+                
+                // 4. Stock alerts
+                const alertsData = stockAlerts.map(alert => ({
+                    'Produit': alert.Designation,
+                    'Stock': alert.Stock,
+                    'Statut': isExpired(alert.Date_Expiration) ? 'Expiré' : 
+                             isExpiringSoon(alert.Date_Expiration) ? 'Expire bientôt' :
+                             alert.Stock <= 0 ? 'Rupture' : 'Stock Faible',
+                    'Date Expiration': formatDate(alert.Date_Expiration)
+                }));
+                
+                const alertsSheet = XLSX.utils.json_to_sheet(alertsData);
+                XLSX.utils.book_append_sheet(workbook, alertsSheet, 'Alertes');
+                
+                // Generate and download the file
+                const fileName = `Dashboard_BIO_ZAGORA_${new Date().toISOString().split('T')[0]}.xlsx`;
+                XLSX.writeFile(workbook, fileName);
+                
+            } catch (error) {
+                console.error('Error exporting dashboard data:', error);
+                showToast('Erreur lors de l\'exportation des données');
+            }
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Quick restock from alert card
+            document.getElementById('stock-alerts').addEventListener('click', function(e) {
+                const target = e.target.closest('.restock-btn');
+                if (!target) return;
+    
+                const productId = target.getAttribute('data-id');
+                const amountInput = document.getElementById(`restock-${productId}`);
+                const amount = parseInt(amountInput.value);
+                
+                if (isNaN(amount)) {
+                    showToast('Veuillez entrer une quantité valide');
+                    return;
+                }
+                
+                // Here you would typically make an API call to update the stock
+                showToast(`Réapprovisionnement de ${amount} unités pour le produit ${productId}`);
+                // After successful API call, you would refresh the data
+                // loadDashboardData();
+            });
+            
+            // View all alerts button
+            document.getElementById('view-all-alerts').addEventListener('click', function() {
+                window.location.href = 'products.html';
+            });
+            
+            // Export button
+            document.getElementById('export-dashboard').addEventListener('click', exportDashboardData);
+            
+            // Refresh buttons
+            document.getElementById('mobile-refresh').addEventListener('click', loadDashboardData);
+            
+            // Logout button
+            document.getElementById('logout-btn').addEventListener('click', async () => {
+                // Optionally show a confirmation dialog before logging out
+                const confirmed = await showConfirmation('Êtes-vous sûr de vouloir vous déconnecter ?', 'Déconnexion');
+                if (confirmed) {
+                    window.electronAPI.send('logout');
+                }
+            });
+    
+            // Mobile sidebar toggle
+            document.getElementById('open-sidebar').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.add('active');
+                document.getElementById('mobile-overlay').classList.add('active');
+            });
+            document.getElementById('close-sidebar').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.remove('active');
+                document.getElementById('mobile-overlay').classList.remove('active');
+            });
+            document.getElementById('mobile-overlay').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.remove('active');
+                this.classList.remove('active');
+            });
+            
+            // Search functionality
+            $('#product-search').on('input', function() {
+                searchTerm = this.value;
+                loadDashboardData();
+            });
+        }
+
+
+        // Toast Notification System
+        function showToast(message, type = 'success', duration = 5000) {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+
+            // Set icon based on type
+            let iconClass;
+            switch(type) {
+                case 'success':
+                    iconClass = 'fa-check-circle';
+                    break;
+                case 'error':
+                    iconClass = 'fa-exclamation-circle';
+                    break;
+                case 'warning':
+                    iconClass = 'fa-exclamation-triangle';
+                    break;
+                default:
+                    iconClass = 'fa-info-circle';
+            }
+
+            toast.innerHTML = `
+                <i class="fas ${iconClass} toast-icon"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close">&times;</button>
+            `;
+
+            // Add to container
+            toastContainer.appendChild(toast);
+
+            // Show toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            // Close button
+            toast.querySelector('.toast-close').addEventListener('click', () => {
+                hideToast(toast);
+            });
+
+            // Auto-hide
+            if (duration > 0) {
+                setTimeout(() => {
+                    hideToast(toast);
+                }, duration);
+            }
+
+            return toast;
+        }
+
+        function hideToast(toast) {
+            toast.classList.remove('show');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }
+
+        // Confirmation Dialog
+        function showConfirmation(message, title = 'Confirmation requise') {
+            return new Promise((resolve) => {
+                const dialog = document.getElementById('confirmation-dialog');
+                const titleEl = document.getElementById('confirmation-title');
+                const messageEl = document.getElementById('confirmation-message');
+                const confirmBtn = document.getElementById('confirmation-confirm');
+                const cancelBtn = document.getElementById('confirmation-cancel');
+
+                // Set content
+                titleEl.textContent = title;
+                messageEl.textContent = message;
+
+                // Show dialog
+                dialog.classList.add('active');
+
+                // Button handlers
+                const cleanUp = () => {
+                    confirmBtn.removeEventListener('click', confirmHandler);
+                    cancelBtn.removeEventListener('click', cancelHandler);
+                    dialog.classList.remove('active');
+                };
+
+                const confirmHandler = () => {
+                    cleanUp();
+                    resolve(true);
+                };
+
+                const cancelHandler = () => {
+                    cleanUp();
+                    resolve(false);
+                };
+
+                confirmBtn.addEventListener('click', confirmHandler);
+                cancelBtn.addEventListener('click', cancelHandler);
+            });
+        }
+        
+        // Initialize the dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initDateRangePicker();
+            initCharts();
+            setupEventListeners();
+            loadDashboardData();
+        });
+    </script>
+</body>
+</html>

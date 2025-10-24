@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factures | BIO ZAGORA</title>
+    <!-- Bootstrap CSS -->
+    <link href="./css/bootstrap.min.css" rel="stylesheet">
+    <script src="./js/bootstrap.bundle.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <link href="./css/tailwind.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="./css/fontawesome-offline.css" rel="stylesheet">
+    
+    <link rel="shortcut icon" href="/logo.png" type="image/x-icon">
+    <style>
+        :root {
+            --primary: #3b8c6e;
+            --primary-light: rgba(59, 140, 110, 0.1);
+            --primary-dark: #2a6b53;
+            --secondary: #f9a826;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #27ae60;
+            --dark: #2d3748;
+            --light: #f7fafc;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .bg-bio-primary {
+            background-color: var(--primary);
+        }
+        
+        .text-bio-primary {
+            color: var(--primary);
+        }
+        
+        .border-bio-primary {
+            border-color: var(--primary);
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            font-weight: 600;
+        }
+        
+        .sidebar {
+            background-color: white;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95)), url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233b8c6e' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .store-header {
+            background: linear-gradient(135deg, var(--primary-light), rgba(255, 255, 255, 0.8));
+            border-left: 4px solid var(--primary);
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-bio-primary {
+            background-color: var(--primary);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-bio-primary:hover {
+            background-color: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-bio-outline {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-bio-outline:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Invoice table container with fixed height and scrolling */
+        .invoice-table-container {
+            height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .invoice-table-container thead th {
+            position: sticky;
+            top: 0;
+            background-color: #f8fafc;
+            z-index: 10;
+        }
+        
+        /* Invoice cards */
+        .invoice-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+            max-height: 600px;
+            margin-bottom: 1.5rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        /* Custom scrollbar */
+        .invoice-table-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .invoice-table-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .invoice-table-container::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        
+        .invoice-table-container::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Enhanced loading animation */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            margin: 2rem 0;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e3e3e3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #666;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        /* Enhanced error messages */
+        .error {
+            background: linear-gradient(135deg, #fff5f5, #fed7d7);
+            border: 2px solid #feb2b2;
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin: 2rem 0;
+            box-shadow: 0 8px 25px rgba(254, 178, 178, 0.2);
+            animation: fadeInUp 0.5s ease-out;
+        }
+        
+        .error-icon {
+            font-size: 4rem;
+            color: #f56565;
+            margin-bottom: 1rem;
+            animation: shake 0.8s ease-in-out;
+        }
+        
+        .error-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #c53030;
+            margin-bottom: 0.5rem;
+        }
+        
+        .error-message {
+            color: #e53e3e;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        /* Enhanced no invoices message */
+        .no-invoices {
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 4rem 2rem;
+            text-align: center;
+            margin: 2rem 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            animation: fadeInUp 0.5s ease-out;
+        }
+        
+        .no-invoices-icon {
+            font-size: 5rem;
+            color: #a0aec0;
+            margin-bottom: 1.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .no-invoices-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+        
+        .no-invoices-message {
+            color: #718096;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Success message */
+        .success {
+            background: linear-gradient(135deg, #f0fff4, #c6f6d5);
+            border: 2px solid #9ae6b4;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin: 1rem 0;
+            box-shadow: 0 8px 25px rgba(154, 230, 180, 0.2);
+            animation: fadeInUp 0.5s ease-out;
+        }
+        
+        .success-icon {
+            font-size: 3rem;
+            color: #38a169;
+            margin-bottom: 1rem;
+        }
+        
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Mobile sidebar styles */
+        @media (max-width: 768px) {
+            .mobile-sidebar {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 85%;
+                height: 100%;
+                z-index: 999;
+                transition: all 0.3s ease;
+            }
+            
+            .mobile-sidebar.active {
+                left: 0;
+            }
+            
+            .mobile-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 998;
+            }
+            
+            .mobile-overlay.active {
+                display: block;
+            }
+            
+            .invoice-card {
+                height: auto;
+                min-height: 400px;
+                max-height: none;
+            }
+            
+            .invoice-table-container {
+                height: 300px;
+            }
+        }
+        
+        /* Dashboard header */
+        .dashboard-header {
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Badge styles for document types */
+        .badge-delivery {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .badge-order {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .badge-reception {
+            background-color: #f59e0b;
+            color: white;
+        }
+        
+        .badge-return {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        /* Upload button styles */
+        .upload-btn {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .upload-btn input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        /* Professional Toast Notifications */
+        #toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 1100;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .toast {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            color: white;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(120%);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast-icon {
+            font-size: 1.25rem;
+            margin-right: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .toast-message {
+            flex-grow: 1;
+            padding-right: 1rem;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .toast-close:hover {
+            color: white;
+        }
+
+        /* Toast Variants */
+        .toast-success {
+            background-color: #38a169;
+            border-left: 4px solid #2f855a;
+        }
+
+        .toast-error {
+            background-color: #e53e3e;
+            border-left: 4px solid #c53030;
+        }
+
+        .toast-warning {
+            background-color: #dd6b20;
+            border-left: 4px solid #c05621;
+        }
+
+        .toast-info {
+            background-color: #3182ce;
+            border-left: 4px solid #2c5282;
+        }
+        /* Confirmation Dialog Styles */
+        #confirmation-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        #confirmation-dialog.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .confirmation-content {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+            padding: 1.5rem;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        #confirmation-dialog.active .confirmation-content {
+            transform: translateY(0);
+        }
+
+        .confirmation-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .confirmation-title i {
+            margin-right: 0.75rem;
+            font-size: 1.5rem;
+        }
+
+        .confirmation-message {
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .confirmation-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .confirmation-button {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        #confirmation-cancel {
+            background-color: #f7fafc;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+
+        #confirmation-cancel:hover {
+            background-color: #edf2f7;
+        }
+
+        #confirmation-confirm {
+            background-color: #e53e3e;
+            color: white;
+            border: 1px solid #c53030;
+        }
+
+        #confirmation-confirm:hover {
+            background-color: #c53030;
+        }
+        .doc-count {
+            color: var(--primary);
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Confirmation Dialog -->
+    <div id="confirmation-dialog">
+        <div class="confirmation-content">
+            <h3 class="confirmation-title">
+                <i class="fas fa-exclamation-circle text-red-500"></i>
+                <span id="confirmation-title">Confirmation requise</span>
+            </h3>
+            <p class="confirmation-message" id="confirmation-message">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div class="confirmation-buttons">
+                <button class="confirmation-button" id="confirmation-cancel">Annuler</button>
+                <button class="confirmation-button" id="confirmation-confirm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+    
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar -->
+        <aside class="sidebar shadow-md w-full md:w-64 md:fixed md:h-full mobile-sidebar" id="sidebar">
+            <div class="p-4 flex justify-between items-center">
+                <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-15">
+                <button id="close-sidebar" class="md:hidden text-gray-500">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="border-t border-gray-200 mt-2"></div>
+            <div class="p-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-bio-primary flex items-center justify-center text-white">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-800" id="user-name">Administrateur</h4>
+                        <span class="text-xs text-gray-500" id="user-role">Admin</span>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 mt-2"></div>
+            <nav class="mt-4">
+                <ul class="space-y-1 px-3">
+                    <li>
+                        <a href="Dashboard.html" id="dash" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-chart-line mr-3 text-gray-500"></i>
+                            <span>Tableau de bord</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="documents.html" id="documents" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-file-alt mr-3 text-gray-500"></i>
+                            <span>Documents</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="orders.html" id="ord" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-clipboard-list mr-3 text-gray-500"></i>
+                            <span>Commandes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="products.html" id="products" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-box mr-3 text-gray-500"></i>
+                            <span>Produits</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="fornisseurs.html" id="forn" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-truck mr-3 text-gray-500"></i>
+                            <span>Fournisseurs</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="invoices.html" id="inv" class="nav-link active flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-file-invoice mr-3 text-bio-primary"></i>
+                            <span>Factures</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="p-4 md:absolute md:bottom-0 w-full md:w-64">
+                <button id="logout-btn" class="w-full flex items-center justify-center px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-all">
+                    <i class="fa-solid fa-sign-out-alt mr-2"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="md:ml-64 flex-1 p-4">
+            <div class="container mx-auto px-2">
+                <!-- Mobile Header -->
+                <div class="md:hidden flex justify-between items-center mb-4">
+                    <button id="open-sidebar" class="text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-8">
+                    <button id="mobile-refresh" class="text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-sync-alt"></i>
+                    </button>
+                </div>
+                
+                <!-- Header -->
+                <div class="dashboard-header p-4 mb-6">
+                    <div class="flex flex-col md:flex-row justify-between items-center">
+                        <div class="mb-4 md:mb-0">
+                            <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+                                <i class="fa-solid fa-file-invoice text-bio-primary mr-2"></i>
+                                Gestion des Factures
+                            </h1>
+                            <p class="text-gray-500 text-sm">Visualisez et gérez les factures et bons par magasin</p>
+                        </div>
+                        
+                        <div class="flex space-x-3">
+                            <!-- Date Filter -->
+                            <div class="date-filter flex items-center bg-gray-50 rounded-lg px-4 py-2 border border-gray-200">
+                                <label for="filter-date" class="text-gray-700 font-medium mr-3">Filtrer par date:</label>
+                                <input type="date" id="filter-date" name="filter-date" 
+                                    class="border-gray-300 rounded-md shadow-sm focus:border-green-500 focus:ring focus:ring-green-200 focus:ring-opacity-50">
+                            </div>
+                            
+                            <!-- Add Invoice Button -->
+                            <button id="add-invoice-btn" class="btn-bio-primary px-4 py-2 rounded-lg flex items-center">
+                                <i class="fa-solid fa-plus mr-2"></i>
+                                <span>Ajouter</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoices Summary -->
+                <div class="bg-white rounded-lg shadow-sm p-4 mb-6">
+                    <div class="flex flex-wrap items-center justify-between">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-2 md:mb-0">
+                            <i class="fa-solid fa-file-invoice text-bio-primary mr-2"></i>
+                            Aperçu des Documents
+                        </h2>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-600 mr-3">Total des documents:</span>
+                                <span id="total-invoices-count" class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">0</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-600 mr-3">Filtrer par type:</span>
+                                <select id="filter-type" class="border-gray-300 rounded-md shadow-sm focus:border-green-500 focus:ring focus:ring-green-200 focus:ring-opacity-50 text-sm">
+                                    <option value="all">Tous les types</option>
+                                    <option value="Bon de Livraison">Bon de Livraison</option>
+                                    <option value="Bon de Commande">Bon de Commande</option>
+                                    <option value="Bon de Reception">Bon de Reception</option>
+                                    <option value="Bon de Retour">Bon de Retour</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Invoices Table -->
+                <div class="invoice-card">
+                    <div class="store-header p-4">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-2 md:mb-0 flex items-center">
+                            <i class="fa-solid fa-file-alt mr-2 text-bio-primary"></i>
+                            <span>Tous les documents</span>
+                            <span id="filtered-count" class="doc-count">0</span>
+                        </h2>
+                    </div>
+                    
+                    <div class="invoice-table-container">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Magasin</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoices-table-body">
+                                <!-- Loading state -->
+                                <tr>
+                                    <td colspan="5" class="px-4 py-6 text-center">
+                                        <div class="loading-spinner mx-auto"></div>
+                                        <p class="loading-text mt-2">Chargement des documents...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">Supprimer Document</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="delete-invoice-id">
+                <p>Êtes-vous sûr de vouloir supprimer le document <strong id="delete-invoice-title"></strong> ?</p>
+                <p class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> Cette action est irréversible.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirm-delete-invoice">Supprimer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+    <script>
+    // Function to format date as DD-MM-YYYY
+    function formatDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}-${month}-${year}`;
+    }
+
+    // Function to get badge class based on document type
+    function getBadgeClass(type) {
+        switch(type) {
+            case 'Bon de Livraison':
+                return 'badge-delivery';
+            case 'Bon de Commande':
+                return 'badge-order';
+            case 'Bon de Reception':
+                return 'badge-reception';
+            case 'Bon de Retour':
+                return 'badge-return';
+            default:
+                return 'bg-gray-100 text-gray-800';
+        }
+    }
+
+    // Function to load invoices
+    function loadInvoices(filterDate = '', filterType = 'all') {
+        const tableBody = document.getElementById('invoices-table-body');
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5" class="px-4 py-6 text-center">
+                    <div class="loading-spinner mx-auto"></div>
+                    <p class="loading-text mt-2">Chargement des documents...</p>
+                </td>
+            </tr>
+        `;
+        
+        let url = 'http://192.168.0.244:3000/api/invoices';
+        const params = new URLSearchParams();
+        
+        if (filterDate) {
+            params.append('date', filterDate);
+        }
+        if (filterType && filterType !== 'all') {
+            params.append('type', filterType);
+        }
+        
+        if (params.toString()) {
+            url += `?${params.toString()}`;
+        }
+        
+        fetch(url)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                tableBody.innerHTML = '';
+                
+                if (data.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="px-4 py-6 text-center">
+                                <div class="no-invoices">
+                                    <div class="no-invoices-icon">
+                                        <i class="fa-solid fa-file-circle-exclamation"></i>
+                                </div>
+                                <h3 class="no-invoices-title">Aucun document trouvé</h3>
+                                <p class="no-invoices-message">Aucun document correspondant aux critères de recherche.</p>
+                            </div>
+                            </td>
+                        </tr>
+                    `;
+                    document.getElementById('total-invoices-count').textContent = '0';
+                    document.getElementById('filtered-count').textContent = '0';
+                    return;
+                }
+                
+                // Update counters
+                document.getElementById('total-invoices-count').textContent = data.length;
+                document.getElementById('filtered-count').textContent = data.length;
+                
+                // Add rows
+                data.forEach(invoice => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b border-gray-200 hover:bg-gray-50 transition-colors';
+                    row.innerHTML = `
+                        <td class="px-4 py-3 text-sm font-medium text-gray-900">${invoice.id}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${invoice.store}</td>
+                        <td class="px-4 py-3 text-sm">
+                            <span class="px-2 py-1 rounded-full text-xs font-medium ${getBadgeClass(invoice.type)}">
+                                ${invoice.type || 'Non spécifié'}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-500">${formatDate(invoice.date)}</td>
+                        <td class="px-4 py-3 text-sm">
+                            <div class="flex space-x-2">
+                                <button class="view-btn px-3 py-1 bg-blue-100 text-blue-800 rounded hover:bg-blue-200 transition-colors" data-id="${invoice.id}">
+                                    <i class="fa-solid fa-eye mr-1"></i> Voir
+                                </button>
+                                <button class="download-btn px-3 py-1 bg-green-100 text-green-800 rounded hover:bg-green-200 transition-colors" data-id="${invoice.id}">
+                                    <i class="fa-solid fa-download mr-1"></i> Télécharger
+                                </button>
+                                <button class="delete-btn px-3 py-1 bg-red-100 text-red-800 rounded hover:bg-red-200 transition-colors" data-id="${invoice.id}">
+                                    <i class="fa-solid fa-trash mr-1"></i> Supprimer
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                // Add event listeners to buttons
+                document.querySelectorAll('.view-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const invoiceId = e.currentTarget.getAttribute('data-id');
+                        viewInvoice(invoiceId);
+                    });
+                });
+                
+                document.querySelectorAll('.download-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const invoiceId = e.currentTarget.getAttribute('data-id');
+                        downloadInvoice(invoiceId);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const invoiceId = e.currentTarget.getAttribute('data-id');
+                        // attempt to get a human readable title from the row (store column)
+                        const row = e.currentTarget.closest('tr');
+                        const title = row ? (row.querySelector('td:nth-child(2)')?.textContent || '') : invoiceId;
+                        openDeleteInvoiceModal(invoiceId, title);
+                    });
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching invoices:', error);
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-4 py-6 text-center">
+                            <div class="error">
+                                <div class="error-icon">
+                                    <i class="fa-solid fa-wifi"></i>
+                                </div>
+                                <h3 class="error-title">Erreur de connexion</h3>
+                                <p class="error-message">Impossible de charger les documents. Vérifiez votre connexion Internet et réessayez.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+    }
+
+    // Function to view invoice
+    function viewInvoice(invoiceId) {
+        window.open(`http://192.168.0.244:3000/api/invoices/${invoiceId}/view`, '_blank');
+    }
+
+    // Function to download invoice
+    function downloadInvoice(invoiceId) {
+        window.open(`http://192.168.0.244:3000/api/invoices/${invoiceId}/download`, '_blank');
+    }
+
+    // Replace native confirm-based deletion with modal flow
+    function openDeleteInvoiceModal(invoiceId, invoiceTitle = '') {
+        document.getElementById('delete-invoice-id').value = invoiceId;
+        document.getElementById('delete-invoice-title').textContent = invoiceTitle || invoiceId;
+        const modalEl = document.getElementById('deleteModal');
+        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modalInstance.show();
+    }
+
+    async function confirmDeleteInvoice() {
+        const invoiceId = document.getElementById('delete-invoice-id').value;
+        const deleteBtn = document.getElementById('confirm-delete-invoice');
+        
+        if (!invoiceId) {
+            console.error('No invoice ID found for deletion');
+            return;
+        }
+
+        // Show loading state on button
+        const originalText = deleteBtn.innerHTML;
+        deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Suppression...';
+        deleteBtn.disabled = true;
+
+        try {
+            const response = await fetch(`http://192.168.0.244:3000/api/invoices/${invoiceId}`, {
+                method: 'DELETE'
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.message || `Failed to delete invoice: ${response.status}`);
+            }
+
+            // Hide modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+            if (modal) {
+                modal.hide();
+            }
+
+            // Show success message
+            if (typeof showToast === 'function') {
+                showToast('Document supprimé avec succès', 'success');
+            }
+
+            // Reload invoices using current filters
+            const filterDate = document.getElementById('filter-date')?.value || '';
+            const filterType = document.getElementById('filter-type')?.value || 'all';
+            loadInvoices(filterDate, filterType);
+
+        } catch (error) {
+            console.error('Error deleting invoice:', error);
+            
+            // Show error message
+            if (typeof showToast === 'function') {
+                showToast(`Erreur lors de la suppression: ${error.message}`, 'error');
+            }
+        } finally {
+            // Restore button state
+            deleteBtn.innerHTML = originalText;
+            deleteBtn.disabled = false;
+        }
+    }
+
+    // Toast Notification System
+    function showToast(message, type = 'success', duration = 5000) {
+        const toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) {
+            console.warn('Toast container not found');
+            return;
+        }
+        
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+
+        // Set icon based on type
+        let iconClass;
+        switch(type) {
+            case 'success':
+                iconClass = 'fa-check-circle';
+                break;
+            case 'error':
+                iconClass = 'fa-exclamation-circle';
+                break;
+            case 'warning':
+                iconClass = 'fa-exclamation-triangle';
+                break;
+            default:
+                iconClass = 'fa-info-circle';
+        }
+
+        toast.innerHTML = `
+            <i class="fas ${iconClass} toast-icon"></i>
+            <div class="toast-message">${message}</div>
+            <button class="toast-close">&times;</button>
+        `;
+
+        // Add to container
+        toastContainer.appendChild(toast);
+
+        // Show toast
+        setTimeout(() => {
+            toast.classList.add('show');
+        }, 10);
+
+        // Close button
+        toast.querySelector('.toast-close').addEventListener('click', () => {
+            hideToast(toast);
+        });
+
+        // Auto-hide
+        if (duration > 0) {
+            setTimeout(() => {
+                hideToast(toast);
+            }, duration);
+        }
+
+        return toast;
+    }
+
+    function hideToast(toast) {
+        toast.classList.remove('show');
+        setTimeout(() => {
+            toast.remove();
+        }, 300);
+    }
+
+    // Confirmation Dialog
+    function showConfirmation(message, title = 'Confirmation requise') {
+        return new Promise((resolve) => {
+            const dialog = document.getElementById('confirmation-dialog');
+            const titleEl = document.getElementById('confirmation-title');
+            const messageEl = document.getElementById('confirmation-message');
+            const confirmBtn = document.getElementById('confirmation-confirm');
+            const cancelBtn = document.getElementById('confirmation-cancel');
+
+            // Set content
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+
+            // Show dialog
+            dialog.classList.add('active');
+
+            // Button handlers
+            const cleanUp = () => {
+                confirmBtn.removeEventListener('click', confirmHandler);
+                cancelBtn.removeEventListener('click', cancelHandler);
+                dialog.classList.remove('active');
+            };
+
+            const confirmHandler = () => {
+                cleanUp();
+                resolve(true);
+            };
+
+            const cancelHandler = () => {
+                cleanUp();
+                resolve(false);
+            };
+
+            confirmBtn.addEventListener('click', confirmHandler);
+            cancelBtn.addEventListener('click', cancelHandler);
+        });
+    }
+
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+        const filterDateInput = document.getElementById('filter-date');
+        const filterTypeInput = document.getElementById('filter-type');
+        const today = new Date().toISOString().split('T')[0];
+        
+        if (filterDateInput) {
+            filterDateInput.value = today;
+            loadInvoices(today);
+
+            // Date filter change event
+            filterDateInput.addEventListener('change', (event) => {
+                loadInvoices(event.target.value, filterTypeInput?.value);
+            });
+        } else {
+            // Try load without date if element missing
+            loadInvoices();
+        }
+    
+        // Type filter change event
+        if (filterTypeInput) {
+            filterTypeInput.addEventListener('change', (event) => {
+                loadInvoices(filterDateInput?.value || '', event.target.value);
+            });
+        }
+        
+        // Add event listener for the confirm delete button
+        document.getElementById('confirm-delete-invoice')?.addEventListener('click', confirmDeleteInvoice);
+        
+        // Mobile sidebar toggle
+        document.getElementById('open-sidebar')?.addEventListener('click', function() {
+            document.getElementById('sidebar')?.classList.add('active');
+            document.getElementById('mobile-overlay')?.classList.add('active');
+        });
+        
+        document.getElementById('close-sidebar')?.addEventListener('click', function() {
+            document.getElementById('sidebar')?.classList.remove('active');
+            document.getElementById('mobile-overlay')?.classList.remove('active');
+        });
+        
+        document.getElementById('mobile-overlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar')?.classList.remove('active');
+            this.classList.remove('active');
+        });
+        
+        // Mobile refresh button
+        document.getElementById('mobile-refresh')?.addEventListener('click', function() {
+            const filterDate = document.getElementById('filter-date')?.value;
+            const filterType = document.getElementById('filter-type')?.value;
+            loadInvoices(filterDate, filterType);
+        });
+        
+        // Prevent modal close when clicking inside modal content (guarded)
+        const modalContent = document.querySelector('.modal-content');
+        if (modalContent) {
+            modalContent.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        }
+        
+        // File input change (guarded)
+        const fileInput = document.getElementById('file-input');
+        if (fileInput) {
+            fileInput.addEventListener('change', function(e) {
+                const fileName = e.target.files[0]?.name || 'Sélectionner un fichier';
+                const fileNameEl = document.getElementById('file-name');
+                if (fileNameEl) fileNameEl.textContent = fileName;
+            });
+        }
+        
+        // Logout functionality 
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            // Optionally show a confirmation dialog before logging out
+            const confirmed = await showConfirmation('Êtes-vous sûr de vouloir vous déconnecter ?', 'Déconnexion');
+            if (confirmed) {
+                window.electronAPI.send('logout');
+            }
+        });
+    });
+</script>
+</body>
+</html>

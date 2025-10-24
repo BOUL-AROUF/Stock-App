@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BioZagora - Gestion de Stock</title>
+    <!-- Bootstrap CSS -->
+    <link href="./css/bootstrap.min.css" rel="stylesheet">
+    <script src="./js/bootstrap.bundle.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <link href="./css/tailwind.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="./css/fontawesome-offline.css" rel="stylesheet">
+    
+  <link rel="shortcut icon" href="/logo.png" type="image/x-icon">
+  <style>
+    .bg-biozagora {
+      background-color: #0a5c36;
+    }
+    
+    .text-biozagora {
+      color: #0a5c36;
+    }
+    
+    .border-biozagora {
+      border-color: #0a5c36;
+    }
+    
+    .btn-biozagora {
+      background-color: #0a5c36;
+      color: white;
+    }
+    
+    .btn-biozagora:hover {
+      background-color: #084429;
+      color: white;
+    }
+
+    .status-en-stock {
+      color: #10B981;
+    }
+    
+    .status-rupture {
+      color: #EF4444;
+    }
+
+    .hover-biozagora:hover {
+      color: #0a5c36;
+    }
+
+    /* Pagination active page */
+    .page-active {
+      background-color: #0a5c36;
+      color: white;
+    }
+
+    /* Bouton de déconnexion */
+    .btn-logout {
+      background-color: #f44336;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      transition: background-color 0.2s;
+    }
+    
+    .btn-logout:hover {
+      background-color: #d32f2f;
+    }
+
+    /* Bouton tableau de bord */
+    .btn-dashboard {
+      background-color: #3b82f6;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      transition: background-color 0.2s;
+      margin-right: 0.5rem;
+    }
+    
+    .btn-dashboard:hover {
+      background-color: #2563eb;
+    }
+
+    /* Alertes stylisées */
+    .custom-alert {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      padding: 1rem 1.5rem;
+      border-radius: 0.375rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      z-index: 1000;
+      max-width: 400px;
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    .alert-success {
+      background-color: #d1fae5;
+      color: #065f46;
+      border-left: 4px solid #10b981;
+    }
+    
+    .alert-error {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      border-left: 4px solid #ef4444;
+    }
+    
+    .alert-warning {
+      background-color: #fef3c7;
+      color: #92400e;
+      border-left: 4px solid #f59e0b;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .alert-close {
+      margin-left: 1rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: inherit;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 font-sans">
+  <div id="alert-container"></div>
+  
+  <div class="flex h-screen">
+    <!-- Zone de contenu principale -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- En-tête -->
+      <header class="bg-white shadow">
+        <div class="px-4 py-3 flex justify-between items-center">
+          <div class="flex items-center">
+            <div class="w-10 h-10 bg-biozagora rounded-full flex items-center justify-center mr-3">
+              <i class="fas fa-boxes text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-xl font-semibold text-gray-800">BioZagora - Gestion de Stock</h1>
+              <p class="text-sm text-biozagora font-medium" id="store-location">Chargement du magasin...</p>
+              <p class="text-xs text-gray-500" id="current-datetime"></p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <a href="user_Dashboard.html" class="btn-dashboard">
+              <i class="fas fa-tachometer-alt mr-2"></i>Tableau de bord
+            </a>
+            <button id="logout-btn" class="btn-logout">
+              <i class="fas fa-power-off mr-2"></i>Déconnexion
+            </button>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Contenu principal -->
+      <main class="flex-1 overflow-auto p-4">
+        <div class="mb-4 flex flex-wrap items-center justify-between">
+          <div class="mb-2 md:mb-0">
+            <h2 class="text-lg font-medium text-gray-800">Inventaire des Produits</h2>
+            <p class="text-sm text-gray-500">Gérez votre stock et passez des commandes</p>
+          </div>
+          <div class="flex space-x-2">
+            <button class="btn btn-biozagora" id="show-order-panel">
+              <i class="fas fa-shopping-cart mr-2"></i>Voir la Commande
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white shadow rounded-lg p-4">
+          <div class="flex flex-wrap justify-between items-center mb-4">
+            <div class="w-full md:w-auto mb-3 md:mb-0">
+              <div class="flex items-center space-x-2">
+                <select id="filter-status" class="form-select border-gray-300 rounded-md text-sm focus:border-biozagora focus:ring focus:ring-biozagora focus:ring-opacity-20">
+                  <option value="all">Tous les statuts</option>
+                  <option value="En stock">En stock</option>
+                  <option value="Rupture">Rupture</option>
+                </select>
+              </div>
+            </div>
+            <div class="w-full md:w-auto">
+              <div class="relative">
+                <input type="text" id="search-input" placeholder="Rechercher des produits..." class="form-control pl-10 pr-4 py-2 border-gray-300 rounded-md focus:border-biozagora focus:ring focus:ring-biozagora focus:ring-opacity-20">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Tableau des produits -->
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité en Stock</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200" id="product-table-body">
+                <tr>
+                  <td colspan="5" class="px-6 py-4 text-center text-gray-500">Chargement des produits...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Pagination -->
+          <div class="flex items-center justify-between mt-4">
+            <div class="text-sm text-gray-500">
+              Affichage de <span id="showing-count">0</span> à <span id="showing-end">0</span> sur <span id="total-count">0</span> produits
+            </div>
+            <div class="flex space-x-1" id="pagination-controls">
+              <button id="prev-page" class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50" disabled>
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <div id="page-numbers" class="flex space-x-1"></div>
+              <button id="next-page" class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50" disabled>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    
+    <!-- Panneau de commande (caché par défaut) -->
+    <div id="order-panel" class="hidden bg-white w-72 shadow-lg flex flex-col">
+      <div class="p-4 border-b border-gray-200 flex justify-between items-center bg-biozagora text-white">
+        <h2 class="font-medium text-lg">Liste de Commande</h2>
+        <button id="close-panel" class="text-white hover:text-gray-200">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="flex-1 overflow-auto p-4">
+        <div id="order-items" class="space-y-3">
+          <p class="text-gray-500 text-center">Aucun article ajouté</p>
+        </div>
+      </div>
+      <div class="p-4 border-t border-gray-200">
+        <button id="place-order" class="w-full bg-biozagora text-white py-2 rounded-lg hover:bg-green-700 transition-colors">
+          <i class="fas fa-check-circle mr-2"></i>Valider la Commande
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Modal d'ajout de produit -->
+  <div id="add-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-lg p-6 w-72">
+      <h3 class="text-lg font-medium mb-4 text-biozagora">Ajouter à la Commande</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Code Produit</label>
+          <input id="modal-product-code" type="text" readonly class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nom du Produit</label>
+          <input id="modal-product-name" type="text" readonly class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Quantité</label>
+          <input id="modal-quantity" type="number" min="1" value="1" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-biozagora focus:ring-opacity-25">
+        </div>
+        <div class="flex justify-end space-x-3 mt-6">
+          <button id="modal-cancel" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">
+            Annuler
+          </button>
+          <button id="modal-add" class="px-4 py-2 bg-biozagora text-white rounded-md hover:bg-green-700">
+            Ajouter
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+  
+  <script>
+  // Stockage des articles de commande
+  let orderItems = [];
+  let allProducts = [];
+  let currentPage = 1;
+  let totalPages = 1;
+  let totalProducts = 0;
+  const itemsPerPage = 10;
+
+  // Éléments DOM
+  const productTableBody = document.getElementById('product-table-body');
+  const orderPanel = document.getElementById('order-panel');
+  const closePanel = document.getElementById('close-panel');
+  const showOrderPanel = document.getElementById('show-order-panel');
+  const orderItemsContainer = document.getElementById('order-items');
+  const addModal = document.getElementById('add-modal');
+  const modalProductCode = document.getElementById('modal-product-code');
+  const modalProductName = document.getElementById('modal-product-name');
+  const modalQuantity = document.getElementById('modal-quantity');
+  const modalCancel = document.getElementById('modal-cancel');
+  const modalAdd = document.getElementById('modal-add');
+  const searchInput = document.getElementById('search-input');
+  const filterStatus = document.getElementById('filter-status');
+  const placeOrderBtn = document.getElementById('place-order');
+  const currentDatetime = document.getElementById('current-datetime');
+  const storeLocation = document.getElementById('store-location');
+  const logoutBtn = document.getElementById('logout-btn');
+  const alertContainer = document.getElementById('alert-container');
+
+  // Afficher une alerte stylisée
+  function showAlert(message, type = 'success', duration = 5000) {
+    const alert = document.createElement('div');
+    alert.className = `custom-alert alert-${type}`;
+    alert.innerHTML = `
+      <div>${message}</div>
+      <button class="alert-close">
+        <i class="fas fa-times"></i>
+      </button>
+    `;
+    
+    alertContainer.appendChild(alert);
+    
+    // Fermeture manuelle
+    alert.querySelector('.alert-close').addEventListener('click', () => {
+      alert.remove();
+    });
+    
+    // Fermeture automatique
+    if (duration > 0) {
+      setTimeout(() => {
+        alert.remove();
+      }, duration);
+    }
+  }
+
+  // Obtenir le magasin depuis localStorage
+  function getStoreFromLocalStorage() {
+    const store = localStorage.getItem('userStore');
+    if (store) {
+      storeLocation.textContent = store;
+    } else {
+      storeLocation.textContent = 'Magasin non sélectionné';
+    }
+    return store;
+  }
+
+  // Mettre à jour la date et l'heure
+  function updateDateTime() {
+    const now = new Date();
+    const options = {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Europe/Paris'
+    };
+    currentDatetime.textContent = now.toLocaleDateString('fr-FR', options);
+  }
+
+  // Mise à jour initiale de la date/heure
+  updateDateTime();
+  const currentStore = getStoreFromLocalStorage();
+
+  // Mettre à jour l'heure chaque minute
+  setInterval(updateDateTime, 60000);
+
+  // Afficher le panneau de commande
+  showOrderPanel.addEventListener('click', function() {
+    orderPanel.classList.remove('hidden');
+  });
+
+  // Récupérer les produits depuis la base de données avec pagination
+  function fetchProducts(page = 1, searchQuery = '', statusFilter = 'all') {
+    currentPage = page;
+    let url = `http://192.168.0.244:3000/get-products?page=${page}`;
+    
+    if (searchQuery) {
+      url += `&search=${encodeURIComponent(searchQuery)}`;
+    }
+    if (statusFilter !== 'all') {
+      url += `&status=${encodeURIComponent(statusFilter)}`;
+    }
+    
+    // Afficher l'état de chargement
+    productTableBody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">Chargement des produits...</td></tr>';
+    
+    fetch(url)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Erreur réseau');
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (data.success && data.products) {
+          allProducts = data.products;
+          totalProducts = data.pagination.totalItems;
+          totalPages = data.pagination.totalPages;
+          
+          renderProducts(allProducts);
+          updatePaginationControls();
+          updateShowingCount();
+        } else {
+          throw new Error('Format de données invalide');
+        }
+      })
+      .catch(error => {
+        console.error('Erreur lors du chargement des produits:', error);
+        productTableBody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-red-500">Erreur de chargement des produits. Veuillez réessayer.</td></tr>';
+        showAlert('Erreur de chargement des produits', 'error');
+      });
+  }
+
+  // Mettre à jour le compteur d'affichage
+  function updateShowingCount() {
+    const start = ((currentPage - 1) * itemsPerPage) + 1;
+    const end = Math.min(currentPage * itemsPerPage, totalProducts);
+    
+    document.getElementById('showing-count').textContent = start;
+    document.getElementById('showing-end').textContent = end;
+    document.getElementById('total-count').textContent = totalProducts;
+  }
+
+  // Mettre à jour les contrôles de pagination
+  function updatePaginationControls() {
+    const pageNumbers = document.getElementById('page-numbers');
+    const prevButton = document.getElementById('prev-page');
+    const nextButton = document.getElementById('next-page');
+    
+    // Effacer les numéros de page existants
+    pageNumbers.innerHTML = '';
+    
+    // Mettre à jour les boutons précédent/suivant
+    prevButton.disabled = currentPage === 1;
+    nextButton.disabled = currentPage === totalPages;
+    
+    // Toujours afficher la première page
+    addPageButton(1);
+    
+    // Afficher les points de suspension si nécessaire avant la page actuelle
+    if (currentPage > 3) {
+      addEllipsis();
+    }
+    
+    // Afficher la page actuelle et les pages voisines
+    const startPage = Math.max(2, currentPage - 1);
+    const endPage = Math.min(totalPages - 1, currentPage + 1);
+    
+    for (let i = startPage; i <= endPage; i++) {
+      addPageButton(i);
+    }
+    
+    // Afficher les points de suspension si nécessaire après la page actuelle
+    if (currentPage < totalPages - 2) {
+      addEllipsis();
+    }
+    
+    // Toujours afficher la dernière page si différente de la première
+    if (totalPages > 1) {
+      addPageButton(totalPages);
+    }
+  }
+
+  function addPageButton(pageNumber) {
+    const pageNumbers = document.getElementById('page-numbers');
+    const button = document.createElement('button');
+    
+    button.className = `px-3 py-1 border rounded-md ${pageNumber === currentPage ? 'bg-biozagora text-white' : 'border-gray-300 hover:bg-gray-50'}`;
+    button.textContent = pageNumber;
+    
+    button.addEventListener('click', () => {
+      fetchProducts(pageNumber, searchInput.value, filterStatus.value);
+    });
+    
+    pageNumbers.appendChild(button);
+  }
+
+  function addEllipsis() {
+    const pageNumbers = document.getElementById('page-numbers');
+    const ellipsis = document.createElement('span');
+    ellipsis.className = 'px-3 py-1 flex items-end';
+    ellipsis.textContent = '...';
+    pageNumbers.appendChild(ellipsis);
+  }
+
+  // Afficher le tableau des produits
+  function renderProducts(productsToRender) {
+    productTableBody.innerHTML = '';
+    
+    if (productsToRender.length === 0) {
+      productTableBody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">Aucun produit trouvé</td></tr>';
+      return;
+    }
+    
+    productsToRender.forEach(product => {
+      const status = product.Stock <= 0 ? 'Rupture' : 'En stock';
+      const statusClass = status === 'En stock' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+      
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${product.Code}</td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Article}</td>
+        <td class="px-6 py-4 whitespace-nowrap">
+          <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
+            ${status}
+          </span>
+        </td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.Stock}</td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm">
+          <button class="add-to-order ${status === 'Rupture' ? 'opacity-50 cursor-not-allowed' : 'text-gray-500 hover-biozagora'}" 
+                  ${status === 'Rupture' ? 'disabled' : ''} 
+                  data-code="${product.Code}" 
+                  data-name="${product.Article}">
+            <i class="fas fa-plus-circle text-lg"></i>
+          </button>
+        </td>
+      `;
+      productTableBody.appendChild(row);
+    });
+
+    // Attacher les écouteurs d'événements aux boutons d'ajout
+    document.querySelectorAll('.add-to-order:not([disabled])').forEach(button => {
+      button.addEventListener('click', function() {
+        const code = this.getAttribute('data-code');
+        const name = this.getAttribute('data-name');
+        openAddModal(code, name);
+      });
+    });
+  }
+
+  // Filtrer les produits
+  function filterProducts() {
+    const searchQuery = searchInput.value.trim();
+    const statusFilter = filterStatus.value;
+    fetchProducts(1, searchQuery, statusFilter); // Réinitialiser à la page 1 lors de la recherche
+  }
+
+  // Afficher les articles de commande
+  function renderOrderItems() {
+    orderItemsContainer.innerHTML = '';
+    if (orderItems.length === 0) {
+      orderItemsContainer.innerHTML = '<p class="text-gray-500 text-center">Aucun article ajouté</p>';
+      return;
+    }
+    
+    orderItems.forEach((item, index) => {
+      const orderItem = document.createElement('div');
+      orderItem.className = 'bg-gray-50 p-3 rounded-lg border-l-4 border-biozagora';
+      orderItem.innerHTML = `
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="font-medium">${item.name}</p>
+            <p class="text-sm text-gray-500">Code: ${item.code}</p>
+            <p class="text-sm text-gray-500">Quantité: ${item.quantity}</p>
+          </div>
+          <button class="remove-item text-gray-400 hover:text-red-500" data-index="${index}">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        </div>
+      `;
+      orderItemsContainer.appendChild(orderItem);
+    });
+
+    // Ajouter des écouteurs d'événements aux boutons de suppression
+    document.querySelectorAll('.remove-item').forEach(button => {
+      button.addEventListener('click', function() {
+        const index = parseInt(this.getAttribute('data-index'));
+        orderItems.splice(index, 1);
+        renderOrderItems();
+        showAlert('Article retiré de la commande', 'warning');
+      });
+    });
+  }
+
+  // Ouvrir la modal d'ajout
+  function openAddModal(code, name) {
+    modalProductCode.value = code;
+    modalProductName.value = name;
+    modalQuantity.value = 1;
+    addModal.classList.remove('hidden');
+    orderPanel.classList.remove('hidden');
+  }
+
+  // Fermer la modal d'ajout
+  function closeAddModal() {
+    addModal.classList.add('hidden');
+  }
+
+  // Enregistrer la commande dans la base de données
+  function saveOrder() {
+    const store = currentStore || 'Magasin inconnu';
+    const date = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    
+    const ordersToSave = orderItems.map(item => ({
+      store: store,
+      serie: item.code,
+      produit: item.name,
+      quantite: item.quantity,
+      date: date
+    }));
+
+    // Afficher l'état de chargement
+    placeOrderBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Traitement...';
+    placeOrderBtn.disabled = true;
+
+    fetch('http://192.168.0.244:3000/save-orders', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ orders: ordersToSave })
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Erreur réseau');
+      }
+      return response.json();
+    })
+    .then(data => {
+      if (data.success) {
+        showAlert('Commande validée avec succès !', 'success');
+        orderItems = [];
+        renderOrderItems();
+      } else {
+        throw new Error(data.message || 'Échec de l\'enregistrement de la commande');
+      }
+    })
+    .catch(error => {
+      console.error('Erreur lors de l\'enregistrement de la commande:', error);
+      showAlert('Erreur lors de l\'enregistrement de la commande: ' + error.message, 'error');
+    })
+    .finally(() => {
+      // Réinitialiser le bouton
+      placeOrderBtn.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Valider la Commande';
+      placeOrderBtn.disabled = false;
+    });
+  }
+
+  // Fonctionnalité de déconnexion
+  logoutBtn.addEventListener('click', function() {
+    // Afficher l'état de chargement
+    const originalText = this.innerHTML;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Déconnexion...';
+    this.disabled = true;
+    
+    fetch('http://192.168.0.244:3000/logout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Échec de la déconnexion');
+      }
+      return response.json();
+    })
+    .then(data => {
+      if (data.message === 'Logged out successfully!') {
+        // Effacer le stockage local et rediriger vers la page de connexion
+        localStorage.removeItem('userStore');
+        window.location.href = 'index.html'; // Changer pour votre page de connexion
+      } else {
+        throw new Error(data.error || 'Échec de la déconnexion');
+      }
+    })
+    .catch(error => {
+      console.error('Erreur de déconnexion:', error);
+      showAlert('Échec de la déconnexion: ' + error.message, 'error');
+      // Réinitialiser le bouton
+      this.innerHTML = originalText;
+      this.disabled = false;
+    });
+  });
+
+  // Initialisation
+  fetchProducts();
+
+  // Écouteurs d'événements
+
+  // Bouton de fermeture du panneau
+  closePanel.addEventListener('click', function() {
+    orderPanel.classList.add('hidden');
+  });
+
+  // Bouton d'annulation de la modal
+  modalCancel.addEventListener('click', closeAddModal);
+
+  // Bouton d'ajout de la modal
+  modalAdd.addEventListener('click', function() {
+    const code = modalProductCode.value;
+    const name = modalProductName.value;
+    const quantity = parseInt(modalQuantity.value);
+    
+    if (quantity < 1) {
+      showAlert('Veuillez entrer une quantité valide', 'warning');
+      return;
+    }
+
+    // Vérifier si le produit existe déjà dans la commande
+    const existingItemIndex = orderItems.findIndex(item => item.code === code);
+    if (existingItemIndex !== -1) {
+      // Mettre à jour l'article existant
+      orderItems[existingItemIndex].quantity += quantity;
+      showAlert('Quantité mise à jour dans la commande', 'success');
+    } else {
+      // Ajouter un nouvel article
+      orderItems.push({
+        code,
+        name,
+        quantity
+      });
+      showAlert('Article ajouté à la commande', 'success');
+    }
+    
+    renderOrderItems();
+    closeAddModal();
+  });
+
+  // Champ de recherche
+  searchInput.addEventListener('input', filterProducts);
+  
+  // Filtre par statut
+  filterStatus.addEventListener('change', filterProducts);
+  
+  // Bouton de validation de commande
+  placeOrderBtn.addEventListener('click', function() {
+    if (orderItems.length === 0) {
+      showAlert('Veuillez ajouter des articles à votre commande', 'warning');
+      return;
+    }
+    
+    // Enregistrer la commande dans la base de données
+    saveOrder();
+  });
+
+  // Contrôles de pagination
+  document.getElementById('prev-page').addEventListener('click', () => {
+    if (currentPage > 1) {
+      fetchProducts(currentPage - 1, searchInput.value, filterStatus.value);
+    }
+  });
+
+  document.getElementById('next-page').addEventListener('click', () => {
+    if (currentPage < totalPages) {
+      fetchProducts(currentPage + 1, searchInput.value, filterStatus.value);
+    }
+  });
+  </script>
+</body>
+</html>

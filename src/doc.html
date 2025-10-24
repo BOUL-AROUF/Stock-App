@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Preview</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #3b8c6e;
+            --primary-light: rgba(59, 140, 110, 0.1);
+            --primary-dark: #2a6b53;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            line-height: 1.4;
+            background-color: #f5f5f5;
+        }
+        
+        /* A4 Paper dimensions */
+        .document-container {
+            width: 210mm;
+            min-height: 297mm;
+            max-width: 210mm;
+            margin: 20px auto;
+            padding: 15mm;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        /* Button controls at top */
+        .control-buttons {
+            position: fixed;
+            top: 10px;
+            right: 20px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-buttons button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 5px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-print {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-close {
+            background-color: #666;
+            color: white;
+        }
+
+        .btn-save {
+            background-color: #2a6b53;
+            color: white;
+        }
+        
+        .document-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .logo-container {
+            width: 15rem;
+            flex-shrink: 0;
+        }
+        
+        .logo-container img {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .document-info-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+        
+        .document-title {
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .document-number, .document-date {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+        
+        .supplier-info {
+            margin: 15px 0;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        
+        .supplier-info h3 {
+            margin: 0 0 10px 0;
+            color: var(--primary);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        .supplier-info p {
+            margin: 5px 0;
+            font-size: 13px;
+        }
+        
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 12px;
+        }
+        
+        .products-table th {
+            background-color: var(--primary);
+            color: white;
+            padding: 8px 6px;
+            text-align: left;
+            font-size: 12px;
+        }
+        
+        .products-table td {
+            padding: 6px;
+            border-bottom: 1px solid #ddd;
+            font-size: 11px;
+        }
+        
+        .products-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .document-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: calc(297mm - 60mm); /* Full page minus margins and footer space */
+        }
+        
+        .products-section {
+            flex: 1;
+            margin-bottom: 40px; /* Space for footer */
+        }
+        
+        .document-footer {
+            margin-top: auto;
+            text-align: center;
+            font-size: 11px;
+            color: #666;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+        }
+        
+        .text-right {
+            text-align: right;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .total-row {
+            background-color: var(--primary) !important;
+            color: white !important;
+            font-weight: bold;
+        }
+        
+        .total-row td {
+            background-color: var(--primary) !important;
+            color: white !important;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .loading-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Alert styling */
+        .custom-alert {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 25px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in 4s forwards;
+            max-width: 400px;
+        }
+
+        .alert-success {
+            background-color: #4CAF50;
+        }
+
+        .alert-error {
+            background-color: #F44336;
+        }
+
+        @keyframes slideIn {
+            from { top: -80px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        
+        @media print {
+            body {
+                background: white !important;
+                margin: 0;
+                padding: 0;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .document-container {
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 15mm !important;
+                box-shadow: none !important;
+                min-height: 297mm !important;
+                height: 297mm !important;
+                display: flex !important;
+                flex-direction: column !important;
+                box-sizing: border-box !important;
+            }
+            
+            .control-buttons {
+                display: none !important;
+            }
+            
+            .document-content {
+                flex: 1 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                height: calc(297mm - 30mm) !important; /* Full height minus top/bottom margins */
+            }
+            
+            .products-section {
+                flex: 1 !important;
+            }
+            
+            .document-footer {
+                margin-top: auto !important;
+                text-align: center !important;
+                font-size: 11px !important;
+                color: #666 !important;
+                border-top: 1px solid #ddd !important;
+                padding-top: 15px !important;
+                flex-shrink: 0 !important;
+            }
+            
+            .document-header {
+                border-bottom: 2px solid var(--primary) !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .document-title {
+                color: var(--primary) !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .supplier-info {
+                background-color: #f9f9f9 !important;
+                border: 1px solid #ddd !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .supplier-info h3 {
+                color: var(--primary) !important;
+                border-bottom: 1px solid #eee !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .products-table th {
+                background-color: var(--primary) !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .total-row {
+                background-color: var(--primary) !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .total-row td {
+                background-color: var(--primary) !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            @page {
+                size: A4;
+                margin: 0;
+            }
+        }
+        
+        @media screen and (max-width: 768px) {
+            .document-container {
+                width: 95%;
+                margin: 10px auto;
+                padding: 15px;
+            }
+            
+            .control-buttons {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Control buttons at top -->
+    <div class="control-buttons">
+        <button class="btn-save" id="saveDocument">
+            <i class="fas fa-save"></i> Enregistrer
+        </button>
+        <button class="btn-print" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimer
+        </button>
+        <button class="btn-close" onclick="window.close()">
+            <i class="fas fa-times"></i> Fermer
+        </button>
+    </div>
+
+    <div class="document-container">
+        <div class="document-content">
+            <div class="document-header">
+                <div class="logo-container h-15">
+                    <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-15">
+                </div>
+                
+                <div class="document-info-right">
+                    <div class="document-title" id="docTitle">BON DE LIVRAISON</div>
+                    <div class="document-number" id="docNumber">N°: BL-2025-4636</div>
+                    <div class="document-date" id="docDate">Date: 30/06/2025 17:24</div>
+                </div>
+            </div>
+            
+            <div class="supplier-info">
+                <h3>Fournisseur</h3>
+                <p id="supplierName"><strong>Nom:</strong> </p>
+                <p id="supplierICE"><strong>ICE:</strong> </p>
+                <p id="supplierCity"><strong>Ville:</strong> </p>
+            </div>
+            
+            <div class="products-section">
+                <table class="products-table" id="productsTable">
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Produit</th>
+                            <th class="text-center">Quantité</th>
+                            <th class="text-right">Prix Unitaire</th>
+                            <th class="text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsBody">
+                        <!-- Products will be inserted here -->
+                    </tbody>
+                    <tfoot id="productsFooter">
+                        <!-- Total row will be inserted here -->
+                    </tfoot>
+                </table>
+            </div>
+            
+            <div class="document-footer">
+                <p><strong>Ste ZAGORA HERBES VIP SARL</strong> - DOUAR OLD MOUSSA SIDI TAIBI, KÉNITRA</p>
+                <p>IF: 20760384 - RC: 81163 à SIDI TAIBI - TEL: 06.61.17.10.05 - ICE: 001899662000010</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables
+        let currentDocumentData = null;
+
+        // Show loading overlay
+        function showLoading(message = 'Traitement en cours...') {
+            const overlay = document.createElement('div');
+            overlay.className = 'loading-overlay';
+            overlay.innerHTML = `
+                <div class="loading-content">
+                    <div class="spinner"></div>
+                    <div>${message}</div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            return overlay;
+        }
+
+        // Hide loading overlay
+        function hideLoading(overlay) {
+            if (overlay && overlay.parentNode) {
+                overlay.parentNode.removeChild(overlay);
+            }
+        }
+
+        // Show styled alert message
+        function showAlert(message, type = 'success') {
+            // Remove existing alerts
+            document.querySelectorAll('.custom-alert').forEach(alert => alert.remove());
+
+            const alert = document.createElement('div');
+            alert.className = `custom-alert alert-${type}`;
+            alert.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                ${message}
+            `;
+            document.body.appendChild(alert);
+
+            // Remove alert after animation
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 4500);
+        }
+
+        // Format date in French style
+        function formatFrenchDate(date) {
+            const options = { 
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return new Date(date).toLocaleDateString('fr-FR', options);
+        }
+
+        // Generate a random document number
+        function generateDocumentNumber(prefix = 'BL') {
+            const now = new Date();
+            const year = now.getFullYear();
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            return `${prefix}-${year}-${randomNum}`;
+        }
+
+        // Generate PDF with improved quality
+        async function generatePDF() {
+            const loadingOverlay = showLoading('Génération du PDF...');
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4',
+                    compress: true
+                });
+            
+                const documentContainer = document.querySelector('.document-container');
+
+                // Temporarily adjust page for better PDF rendering
+                const originalWidth = documentContainer.style.width;
+                const originalPadding = documentContainer.style.padding;
+
+                documentContainer.style.width = '794px';
+                documentContainer.style.padding = '60px 40px';
+
+                // Use html2canvas with optimized settings
+                const canvas = await html2canvas(documentContainer, {
+                    scale: 1.5,
+                    logging: false,
+                    useCORS: true,
+                    allowTaint: false,
+                    backgroundColor: '#FFFFFF',
+                    imageTimeout: 10000,
+                    removeContainer: true,
+                    width: 794,
+                    height: 1123,
+                    windowWidth: 794,
+                    windowHeight: 1123
+                });
+
+                // Restore original styles
+                documentContainer.style.width = originalWidth;
+                documentContainer.style.padding = originalPadding;
+
+                // Convert to image and add to PDF
+                const imgData = canvas.toDataURL('image/jpeg', 0.9);
+                const imgWidth = 190;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+                doc.addImage(imgData, 'JPEG', 10, 10, imgWidth, Math.min(imgHeight, 277));
+            
+                hideLoading(loadingOverlay);
+                return doc.output('blob');
+
+            } catch (error) {
+                hideLoading(loadingOverlay);
+                throw error;
+            }
+        }
+
+        // Function to record product movements in the database
+        async function recordProductMovements(items, movementType, reason) {
+            try {
+                console.log('Recording movements with type:', movementType);
+                console.log('Items:', items);
+            
+                // Validate inputs
+                if (!items || !Array.isArray(items)) {
+                    throw new Error('Invalid items array');
+                }
+                
+                if (!movementType || typeof movementType !== 'string') {
+                    throw new Error('Invalid movement type');
+                }
+            
+                // Get product IDs for all items
+                const productNames = items.map(item => item.nom);
+                
+                const productResponse = await fetch('http://192.168.0.244:3000/api/get-product-ids', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ products: productNames })
+                });
+            
+                if (!productResponse.ok) {
+                    const errorData = await productResponse.json().catch(() => ({}));
+                    throw new Error(errorData.message || `Failed to fetch product IDs: ${productResponse.status}`);
+                }
+            
+                const productData = await productResponse.json();
+                console.log('Product data received:', productData);
+            
+                if (!productData.success || !productData.products) {
+                    throw new Error('Failed to fetch product IDs: ' + (productData.message || 'Invalid response format'));
+                }
+            
+                // Prepare movements data - FIXED: Use correct field name
+                const movements = items.map(item => {
+                    const product = productData.products.find(p => p.Designation === item.nom);
+                    if (!product) {
+                        console.warn('Product not found:', item.nom);
+                        return null;
+                    }
+                    
+                    // Validate quantity
+                    const quantity = parseInt(item.quantite);
+                    if (isNaN(quantity)) {
+                        console.warn('Invalid quantity for product:', item.nom);
+                        return null;
+                    }
+                
+                    return {
+                        ID_ARTICLE: product.ID_ARTICLE,
+                        // FIXED: Changed from 'movement_type' to 'mouvement_type' to match database column
+                        mouvement_type: movementType,
+                        quantity: quantity,
+                        store: 'Stock',
+                        destination: 'POS',
+                        reason: reason || 'No reason provided',
+                        date: new Date().toISOString().slice(0, 19).replace('T', ' ')
+                    };
+                }).filter(m => m !== null);
+            
+                console.log('Prepared movements:', movements);
+            
+                if (movements.length === 0) {
+                    throw new Error('No valid movements to record');
+                }
+            
+                // Send to server to record
+                const response = await fetch('http://192.168.0.244:3000/api/record-movements', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ movements })
+                });
+            
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || `Failed to record movements: ${response.status}`);
+                }
+            
+                const result = await response.json();
+                console.log('Record movements result:', result);
+            
+                if (!result.success) {
+                    throw new Error(result.message || 'Failed to record movements');
+                }
+            
+                return result;
+            } catch (error) {
+                console.error('Error in recordProductMovements:', error);
+                throw error;
+            }
+        }
+
+        // Determine movement type and reason based on document type
+        function getMovementDetails(docType) {
+            const type = docType.toLowerCase();
+
+            if (type.includes('retour')) {
+                return { movementType: 'OUT', reason: 'Retour' };
+            } else if (type.includes('commande')) {
+                return { movementType: 'CMD', reason: 'Commande' };
+            } else if (type.includes('réception') || type.includes('reception')) {
+                return { movementType: 'IN', reason: 'Reception' };
+            } else if (type.includes('livraison')) {
+                return { movementType: 'OUT', reason: 'Livraison' };
+            } else {
+                return { movementType: 'OUT', reason: 'Document' };
+            }
+        }
+
+        // Save document to database with product movements
+        async function saveDocumentToDatabase() {
+            const saveBtn = document.getElementById('saveDocument');
+            const maxPdfSizeMB = 5;
+
+            try {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement...';
+            
+                if (!currentDocumentData) {
+                    throw new Error('Aucune donnée de document disponible');
+                }
+            
+                // Get movement details based on document type
+                const { movementType, reason } = getMovementDetails(currentDocumentData.type);
+
+                // Record product movements if there are products
+                if (currentDocumentData.products && currentDocumentData.products.length > 0) {
+                    console.log('Recording movements with type:', movementType);
+                    const movementResponse = await recordProductMovements(
+                        currentDocumentData.products, 
+                        movementType, 
+                        reason
+                    );
+
+                    if (!movementResponse.success) {
+                        throw new Error('Failed to record product movements: ' + movementResponse.message);
+                    }
+                }
+
+                // Generate PDF
+                const pdfBlob = await generatePDF();
+                const pdfSizeMB = pdfBlob.size / (1024 * 1024);
+
+                console.log(`PDF size: ${pdfSizeMB.toFixed(2)} MB`);
+            
+                if (pdfSizeMB > maxPdfSizeMB) {
+                    throw new Error(`PDF trop volumineux (${pdfSizeMB.toFixed(2)} MB). Maximum: ${maxPdfSizeMB} MB.`);
+                }
+            
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enregistrement...';
+            
+                const formData = new FormData();
+                formData.append('store', 'Stock');
+                formData.append('date', new Date().toISOString());
+
+                // Determine document type based on title
+                const docTitle = document.getElementById('docTitle').textContent.trim();
+                let docType = 'Document';
+
+                if (docTitle.toLowerCase().includes('commande')) {
+                    docType = 'Bon de Commande';
+                } else if (docTitle.toLowerCase().includes('réception') || docTitle.toLowerCase().includes('reception')) {
+                    docType = 'Bon de Reception';
+                } else if (docTitle.toLowerCase().includes('retour')) {
+                    docType = 'Bon de Retour';
+                } else if (docTitle.toLowerCase().includes('livraison')) {
+                    docType = 'Bon de Livraison';
+                }
+
+                formData.append('type', docType);
+
+                // Create filename
+                const docNumber = currentDocumentData.number || 'UNKNOWN';
+                const filename = `${docType.replace(/\s+/g, '_')}_${docNumber.replace(/[^a-zA-Z0-9-]/g, '_')}.pdf`;
+
+                formData.append('file', pdfBlob, filename);
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 45000);
+            
+                const response = await fetch('http://192.168.0.244:3000/save-invoice', {
+                    method: 'POST',
+                    body: formData,
+                    signal: controller.signal
+                });
+            
+                clearTimeout(timeoutId);
+            
+                if (!response.ok) {
+                    const result = await response.json().catch(() => ({}));
+                    throw new Error(result.message || `Erreur serveur: ${response.status}`);
+                }
+            
+                const result = await response.json();
+                console.log('Server response:', result);
+
+                const documentId = result.documentId || result.invoiceId || 'Unknown';
+
+                showAlert(`${docType} enregistré avec succès! ID: ${documentId}`, 'success');
+
+            } catch (error) {
+                console.error('Save error:', error);
+            
+                if (error.name === 'AbortError') {
+                    showAlert('Délai d\'attente dépassé. Vérifiez votre connexion.', 'error');
+                } else {
+                    showAlert(`Erreur: ${error.message}`, 'error');
+                }
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> Enregistrer';
+            }
+        }
+
+        // Fetch fournisseurs from API and populate dropdown
+        async function fetchFournisseurs() {
+            try {
+                const response = await fetch('http://192.168.0.244:3000/api/suppliers');
+                if (!response.ok) throw new Error('Erreur lors du chargement des fournisseurs');
+                const fournisseurs = await response.json();
+                updateFournisseurDropdown(fournisseurs);
+            } catch (error) {
+                console.error('Erreur lors du chargement des fournisseurs:', error);
+            }
+        }
+
+        // Populate the fournisseur dropdown
+        function updateFournisseurDropdown(fournisseurs) {
+            const dropdown = document.getElementById('fournisseur-dropdown');
+            dropdown.innerHTML = '<option value="">Sélectionner un fournisseur</option>';
+            fournisseurs.forEach(f => {
+                const option = document.createElement('option');
+                option.value = f.id;
+                option.textContent = f.nom + (f.city ? ` (${f.city})` : '');
+                dropdown.appendChild(option);
+            });
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load Font Awesome for icons
+            const faScript = document.createElement('script');
+            faScript.src = 'https://kit.fontawesome.com/a076d05399.js';
+            faScript.crossOrigin = 'anonymous';
+            document.head.appendChild(faScript);
+
+            // Mock data for demonstration
+            const documentData = {
+                title: "BON DE LIVRAISON",
+                number: generateDocumentNumber('BL'),
+                date: formatFrenchDate(new Date()),
+                type: "livraison",
+                fournisseur: {
+                    name: "FOURNISSEUR TEST",
+                    ice: "123456789000123",
+                    city: "Casablanca",
+                },
+                products: [
+                    {
+                        reference: "REF001",
+                        nom: "Produit Test 1",
+                        quantite: 10,
+                        prixUnitaire: 25.50,
+                        total: 255.00
+                    },
+                    {
+                        reference: "REF002",
+                        nom: "Produit Test 2",
+                        quantite: 5,
+                        prixUnitaire: 15.75,
+                        total: 78.75
+                    }
+                ]
+            };
+        
+            // Try to get data from localStorage, fall back to mock data
+            try {
+                currentDocumentData = JSON.parse(localStorage.getItem('currentDocument')) || documentData;
+            } catch (e) {
+                currentDocumentData = documentData;
+            }
+
+            // Set document header info
+            document.getElementById('docTitle').textContent = currentDocumentData.title;
+            document.getElementById('docNumber').textContent = `N°: ${currentDocumentData.number}`;
+            document.getElementById('docDate').textContent = `Date: ${currentDocumentData.date}`;
+
+            // Set supplier info
+            document.getElementById('supplierName').innerHTML = `<strong>Nom:</strong> ${currentDocumentData.fournisseur.name}`;
+            document.getElementById('supplierICE').innerHTML = `<strong>ICE:</strong> ${currentDocumentData.fournisseur.ice}`;
+            document.getElementById('supplierCity').innerHTML = `<strong>Ville:</strong> ${currentDocumentData.fournisseur.city}`;
+
+            // Configure table headers based on document type
+            const table = document.getElementById('productsTable');
+            const headerRow = table.querySelector('thead tr');
+
+            // Table headers
+            if (currentDocumentData.type === 'commande') {
+                headerRow.innerHTML = `
+                    <th>Référence</th>
+                    <th>Produit</th>
+                    <th class="text-center">Quantité</th>
+                `;
+            } else if (currentDocumentData.type === 'reception') {
+                headerRow.innerHTML = `
+                    <th>Référence</th>
+                    <th>Produit</th>
+                    <th class="text-center">Quantité</th>
+                    <th class="text-right">Prix d'Achat</th>
+                    <th class="text-right">Total</th>
+                `;
+            } else if (currentDocumentData.type === 'retour') {
+                headerRow.innerHTML = `
+                    <th>Référence</th>
+                    <th>Produit</th>
+                    <th class="text-center">Quantité</th>
+                    <th>Raison</th>
+                    <th class="text-right">Prix d'Achat</th>
+                    <th class="text-right">Total</th>
+                `;
+            } else if (currentDocumentData.type === 'livraison') {
+                headerRow.innerHTML = `
+                    <th>Référence</th>
+                    <th>Produit</th>
+                    <th class="text-center">Quantité</th>
+                    <th class="text-right">Prix Unitaire</th>
+                    <th class="text-right">Total</th>
+                `;
+            }
+
+            // Populate products table
+            const productsBody = document.getElementById('productsBody');
+            let totalGeneral = 0;
+
+            // Table body
+            currentDocumentData.products.forEach(product => {
+                const row = document.createElement('tr');
+                const prixUnitaire = parseFloat(product.prixUnitaire) || 0;
+                const lineTotal = product.total !== undefined ? product.total : prixUnitaire * product.quantite;
+                totalGeneral += lineTotal;
+
+                if (currentDocumentData.type === 'commande') {
+                    row.innerHTML = `
+                        <td>${product.reference}</td>
+                        <td>${product.nom}</td>
+                        <td class="text-center">${product.quantite}</td>
+                    `;
+                } else if (currentDocumentData.type === 'reception') {
+                    const prixAchat = parseFloat(product.prixAchat) || 0;
+                    row.innerHTML = `
+                        <td>${product.reference}</td>
+                        <td>${product.nom}</td>
+                        <td class="text-center">${product.quantite}</td>
+                        <td class="text-right">${prixAchat ? prixAchat.toFixed(2) + ' MAD' : ''}</td>
+                        <td class="text-right">${lineTotal ? lineTotal.toFixed(2) + ' MAD' : ''}</td>
+                    `;
+                } else if (currentDocumentData.type === 'retour') {
+                    const prixAchat = parseFloat(product.prixAchat) || 0;
+                    row.innerHTML = `
+                        <td>${product.reference}</td>
+                        <td>${product.nom}</td>
+                        <td class="text-center">${product.quantite}</td>
+                        <td>${product.raison || 'Non spécifié'}</td>
+                        <td class="text-right">${prixAchat ? prixAchat.toFixed(2) + ' MAD' : ''}</td>
+                        <td class="text-right">${lineTotal ? lineTotal.toFixed(2) + ' MAD' : ''}</td>
+                    `;
+                } else if (currentDocumentData.type === 'livraison') {
+                    row.innerHTML = `
+                        <td>${product.reference}</td>
+                        <td>${product.nom}</td>
+                        <td class="text-center">${product.quantite}</td>
+                        <td class="text-right">${prixUnitaire ? prixUnitaire.toFixed(2) + ' MAD' : ''}</td>
+                        <td class="text-right">${lineTotal ? lineTotal.toFixed(2) + ' MAD' : ''}</td>
+                    `;
+                }
+                productsBody.appendChild(row);
+            });
+
+            // Table footer
+            const footer = document.getElementById('productsFooter');
+            footer.innerHTML = ''; // Clear previous
+
+            if (currentDocumentData.type === 'reception') {
+                footer.innerHTML = `
+                    <tr class="total-row">
+                        <td colspan="4" class="text-right">Total Général</td>
+                        <td class="text-right">${totalGeneral.toFixed(2)} MAD</td>
+                    </tr>
+                `;
+            } else if (currentDocumentData.type === 'retour') {
+                footer.innerHTML = `
+                    <tr class="total-row">
+                        <td colspan="5" class="text-right">Total Général</td>
+                        <td class="text-right">${totalGeneral.toFixed(2)} MAD</td>
+                    </tr>
+                `;
+            } else if (currentDocumentData.type === 'livraison') {
+                footer.innerHTML = `
+                    <tr class="total-row">
+                        <td colspan="4" class="text-right">Total Général</td>
+                        <td class="text-right">${totalGeneral.toFixed(2)} MAD</td>
+                    </tr>
+                `;
+            }
+            // No footer for commande
+
+            // Add event listener for save button
+            document.getElementById('saveDocument').addEventListener('click', saveDocumentToDatabase);
+
+            // Fetch fournisseurs for dropdown
+            fetchFournisseurs();
+        });
+
+        // Global error handler
+        window.addEventListener('error', (event) => {
+            console.error('Global error:', event.error);
+            showAlert('Une erreur inattendue s\'est produite', 'error');
+        });
+    </script>
+</body>
+</html>

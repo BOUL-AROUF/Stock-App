@@ -1,0 +1,94 @@
+{
+  "name": "stock",
+  "version": "1.0.0",
+  "description": "Stock management application for Bio Zagora",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron-forge start",
+    "build": "electron-builder",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "dist": "electron-forge make"
+  },
+  "config": {
+    "forge": "./forge.config.js"
+  },
+  "keywords": [],
+  "author": "Othman Boularouf",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^7.0.1",
+    "@capacitor/core": "^7.4.4",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "electron-squirrel-startup": "^1.0.1",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "jquery": "^3.7.1",
+    "moment": "^2.30.1",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.12.0",
+    "sqlite3": "^5.1.7",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.4",
+    "@electron-forge/cli": "^7.7.0",
+    "@electron-forge/maker-deb": "^7.7.0",
+    "@electron-forge/maker-rpm": "^7.7.0",
+    "@electron-forge/maker-squirrel": "^7.7.0",
+    "@electron-forge/maker-zip": "^7.7.0",
+    "@electron-forge/plugin-auto-unpack-natives": "^7.7.0",
+    "@electron-forge/plugin-fuses": "^7.7.0",
+    "@electron/fuses": "^1.8.0",
+    "electron": "^28.0.0",
+    "electron-builder": "^25.1.8",
+    "tailwindcss": "^3.4.14"
+  },
+  "build": {
+    "appId": "com.biozagora.stock",
+    "productName": "Bio Zagora Stock Manager",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "main.js",
+      "preload.js",
+      "express.js"
+    ],
+    "win": {
+      "icon": "src/icon.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Bio Zagora Stock"
+    }
+  },
+  "forge": {
+    "makers": [
+      {
+        "name": "@electron-forge/maker-squirrel",
+        "config": {
+          "name": "Bio Zagora Stock Manager",
+          "authors": "Othman Boularouf",
+          "description": "Stock management application for Bio Zagora"
+        }
+      }
+    ],
+    "plugins": [
+      [
+        "@electron-forge/plugin-auto-unpack-natives",
+        {
+          "match": "mysql2"
+        }
+      ]
+    ]
+  }
+}

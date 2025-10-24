@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bon de Livraison | BIO ZAGORA</title>
+    <!-- Bootstrap CSS -->
+    <link href="./css/bootstrap.min.css" rel="stylesheet">
+    <script src="./js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <link href="./css/tailwind.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="./css/fontawesome-offline.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #3b8c6e;
+            --primary-light: rgba(59, 140, 110, 0.1);
+            --primary-dark: #2a6b53;
+            --secondary: #f9a826;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #27ae60;
+            --dark: #2d3748;
+            --light: #f7fafc;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        
+        .bg-bio-primary {
+            background-color: var(--primary);
+        }
+        
+        .text-bio-primary {
+            color: var(--primary);
+        }
+        
+        .border-bio-primary {
+            border-color: var(--primary);
+        }
+        
+        .btn-bio-primary {
+            background-color: var(--primary);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-bio-primary:hover {
+            background-color: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .store-header {
+            background: linear-gradient(to right, var(--primary-light), transparent);
+            border-left: 4px solid var(--primary);
+        }
+        
+        /* Style for select dropdown */
+        select {
+            padding: 8px;
+            font-size: 14px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            width: 100%;
+            background-color: #f9f9f9;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #eaf2e0;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+        
+        .error {
+            text-align: center;
+            padding: 2rem;
+            color: #ff6b6b;
+            background-color: #fff5f5;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="container mx-auto bg-white rounded-lg shadow-sm p-6">
+        <div class="store-header p-4 mb-6 rounded-lg">
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+                <i class="fa-solid fa-file-export text-bio-primary mr-2"></i>
+                <span id="store-name">Bon de Livraison</span>
+            </h1>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="table table-hover w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Série</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-list" class="divide-y divide-gray-200">
+                    <!-- Orders will be populated here -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-6 flex justify-end">
+            <button id="generate" class="btn-bio-primary px-6 py-3 rounded-lg flex items-center">
+                <i class="fa-solid fa-save mr-2"></i>
+                Enregistrer et Générer
+            </button>
+        </div>
+    </div>
+
+    <script>
+    let storname;
+    
+    // Status mapping for API calls (French display -> English API)
+    const statusMapping = {
+        'En Stock': 'Stock in',
+        'En Rupture': 'Stock out'
+    };
+    
+    // Receive the store name and orders (without date), then display them
+    if (window.electronAPI) {
+        window.electronAPI.on('store-data', (data) => {
+            const { store, orders } = data;
+            storname = store;
+            
+            // Display the store name
+            document.getElementById('store-name').textContent = `Bon de Livraison - ${store}`;
+        
+            // Populate orders table without the date
+            const ordersTable = document.getElementById('orders-list');
+            ordersTable.innerHTML = '';  // Clear any previous content
+        
+            orders.forEach(order => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-200 hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-4 py-3 text-sm font-medium text-gray-900">${order.serie}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">${order.produit}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">
+                        <input type="number" class="Qte w-full px-2 py-1 border border-gray-300 rounded-md" value="${order.quantite}" id="quantite">
+                    </td>
+                    <td class="px-4 py-3 text-sm text-gray-700">
+                        <select name="Status" class="status-select w-full px-2 py-1 border border-gray-300 rounded-md">
+                            <option value="En Stock">En Stock</option>
+                            <option value="En Rupture">En Rupture</option>
+                        </select>
+                    </td>
+                `;
+                ordersTable.appendChild(row);
+            });
+        });
+    } else {
+        console.error('Electron API not available');
+    }
+
+    // Function to save the table data to localStorage and record movements
+    async function saveData() {
+        console.log('Save button clicked'); // Debug log
+
+        const ordersData = [];
+        const store = [];
+        const rows = document.querySelectorAll('#orders-list tr');
+
+        rows.forEach(row => {
+            const serie = row.cells[0].textContent;
+            const produit = row.cells[1].textContent;
+            const quantite = row.querySelector('.Qte').value;
+            const status = row.querySelector('.status-select').value; // This will now be in French
+
+            ordersData.push({ serie, produit, quantite, status });
+        });
+    
+        store.push({storname});
+
+        // Debug: show what we're saving
+        console.log('Orders data to save:', ordersData);
+        console.log('Store:', storname);
+
+        // Save to localStorage (status will be in French)
+        localStorage.setItem('ordersData', JSON.stringify(ordersData));
+        localStorage.setItem('store', JSON.stringify(store));
+
+        try {
+            // Record product movements for items with "En Stock" status
+            // Convert French status to English for API call
+            const outItems = ordersData
+                .filter(item => item.status === 'En Stock')
+                .map(item => ({
+                    ...item,
+                    status: statusMapping[item.status] // Convert to English for API
+                }));
+                
+            console.log('Out items to record:', outItems); // Debug log
+
+            if (outItems.length > 0) {
+                console.log('Attempting to record movements...'); // Debug log
+                const response = await recordProductMovements(outItems, storname);
+                console.log('Server response:', response); // Debug log
+
+                if (!response.success) {
+                    console.error('Failed to record product movements:', response.message);
+                    alert('Erreur lors de l\'enregistrement des mouvements de stock');
+                    return;
+                }
+            }
+
+            alert('Données enregistrées avec succès!');
+            if (window.electronAPI) {
+                window.electronAPI.send('open-inv-window');
+            }
+        } catch (error) {
+            console.error('Error saving data:', error);
+            alert('Erreur lors de l\'enregistrement des données: ' + error.message);
+        }
+    }
+
+    // Function to record product movements in the database
+    async function recordProductMovements(items, store) {
+        try {
+            console.log('Preparing to record movements for:', items); // Debug log
+
+            // Get product IDs for all items
+            const productNames = items.map(item => item.produit);
+            console.log('Fetching IDs for products:', productNames); // Debug log
+
+            const productResponse = await fetch('http://192.168.0.244:3000/api/get-product-ids', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ products: productNames })
+            });
+
+            console.log('Product ID response status:', productResponse.status); // Debug log
+
+            const productData = await productResponse.json();
+            console.log('Product ID data:', productData); // Debug log
+
+            if (!productData.success) {
+                throw new Error('Failed to fetch product IDs: ' + productData.message);
+            }
+
+            // Prepare movements data
+            const movements = items.map(item => {
+                const product = productData.products.find(p => p.Designation === item.produit);
+                if (!product) {
+                    console.warn('Product not found:', item.produit); // Debug log
+                    return null;
+                }
+                return {
+                    ID_ARTICLE: product.ID_ARTICLE,
+                    mouvement_type: 'OUT',
+                    quantity: item.quantite,
+                    store: store,
+                    destination: 'POS',
+                    reason: 'Livraison',
+                    date: new Date().toISOString().slice(0, 19).replace('T', ' ')
+                };
+            }).filter(m => m !== null);
+
+            console.log('Prepared movements:', movements); // Debug log
+
+            if (movements.length === 0) {
+                throw new Error('No valid movements to record');
+            }
+
+            // Send to server to record
+            const response = await fetch('http://192.168.0.244:3000/api/record-movements', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ movements })
+            });
+
+            console.log('Record movements response status:', response.status); // Debug log
+
+            const result = await response.json();
+            console.log('Record movements result:', result); // Debug log
+
+            return result;
+        } catch (error) {
+            console.error('Error in recordProductMovements:', error);
+            throw error; // Re-throw to be caught by the caller
+        }
+    }
+
+    // Add event listener for the "Generate" button
+    document.getElementById('generate').addEventListener('click', saveData);
+</script>
+</body>
+</html>

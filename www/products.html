@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produits | BIO ZAGORA</title>
+    <!-- Bootstrap CSS -->
+    <link href="./css/bootstrap.min.css" rel="stylesheet">
+    <script src="./js/bootstrap.bundle.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <link href="./css/tailwind.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="./css/fontawesome-offline.css" rel="stylesheet">
+
+    <link rel="shortcut icon" href="/logo.png" type="image/x-icon">
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #3b8c6e;
+            --primary-light: rgba(59, 140, 110, 0.1);
+            --primary-dark: #2a6b53;
+            --secondary: #f9a826;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #27ae60;
+            --dark: #2d3748;
+            --light: #f7fafc;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .bg-bio-primary {
+            background-color: var(--primary);
+        }
+        
+        .text-bio-primary {
+            color: var(--primary);
+        }
+        
+        .border-bio-primary {
+            border-color: var(--primary);
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            font-weight: 600;
+        }
+        
+        .sidebar {
+            background-color: white;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95)), url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233b8c6e' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .store-header {
+            background: linear-gradient(to right, var(--primary-light), transparent);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .btn-bio-primary {
+            background-color: var(--primary);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-bio-primary:hover {
+            background-color: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-bio-outline {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-bio-outline:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: none;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .recent-orders {
+            max-height: 450px;
+            overflow-y: auto;
+            border-radius: 8px;
+        }
+        
+        .recent-orders::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .recent-orders::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .recent-orders::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-en-stock {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-rupture {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .status-faible {
+            background-color: #fff8e1;
+            color: #f57f17;
+        }
+        
+        .status-expired {
+            background-color: #f5e8e8;
+            color: #c62828;
+        }
+        
+        .status-expiring {
+            background-color: #fff0e1;
+            color: #e65100;
+        }
+        
+        .dashboard-header {
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-header-gradient {
+            background: linear-gradient(120deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 12px 12px 0 0;
+            padding: 15px 20px;
+        }
+        
+        .info-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            margin-left: 5px;
+        }
+        
+        .wave-bg {
+            position: relative;
+        }
+        
+        .wave-bg::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='1' d='M0,128L48,138.7C96,149,192,171,288,165.3C384,160,480,128,576,128C672,128,768,160,864,170.7C960,181,1056,171,1152,144C1248,117,1344,75,1392,53.3L1440,32L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: bottom;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+        
+        /* Responsive improvements */
+        @media (max-width: 768px) {
+            .mobile-sidebar {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 85%;
+                height: 100%;
+                z-index: 999;
+                transition: all 0.3s ease;
+            }
+            
+            .mobile-sidebar.active {
+                left: 0;
+            }
+            
+            .mobile-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 998;
+            }
+            
+            .mobile-overlay.active {
+                display: block;
+            }
+        }
+        
+        /* Animation classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Tooltip styles */
+        .tooltip-trigger {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .tooltip-trigger .tooltip-content {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            width: max-content;
+            max-width: 200px;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+        
+        .tooltip-trigger:hover .tooltip-content {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Progress bar styling */
+        .progress-slim {
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-primary {
+            background-color: var(--primary);
+        }
+        
+        .progress-bar-warning {
+            background-color: var(--warning);
+        }
+        
+        .progress-bar-danger {
+            background-color: var(--danger);
+        }
+        
+        /* Top selling products styling */
+        .product-rank {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .rank-1 {
+            background-color: #FFD700;
+            color: #5D4037;
+        }
+        
+        .rank-2 {
+            background-color: #C0C0C0;
+            color: #424242;
+        }
+        
+        .rank-3 {
+            background-color: #CD7F32;
+            color: #3E2723;
+        }
+        
+        .rank-other {
+            background-color: #ECEFF1;
+            color: #546E7A;
+        }
+
+        /* Product specific styles */
+        .restock-input {
+            width: 60px;
+            text-align: center;
+            margin-right: 8px;
+        }
+        
+        .stock-cell {
+            font-weight: bold;
+            text-align: right;
+        }
+        
+        .stock-high {
+            color: #2e7d32;
+        }
+        
+        .stock-medium {
+            color: #f57f17;
+        }
+        
+        .stock-low {
+            color: #c62828;
+        }
+        
+        .stock-input {
+            width: 100px;
+            text-align: right;
+        }
+        
+        .add-category-btn {
+            cursor: pointer;
+            color: var(--primary);
+            margin-left: 5px;
+        }
+        
+        .expiry-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+        
+        .expiry-soon {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+        
+        .expiry-danger {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+                /* Professional Toast Notifications */
+        #toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 1100;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .toast {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            color: white;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(120%);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast-icon {
+            font-size: 1.25rem;
+            margin-right: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .toast-message {
+            flex-grow: 1;
+            padding-right: 1rem;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .toast-close:hover {
+            color: white;
+        }
+
+        /* Toast Variants */
+        .toast-success {
+            background-color: #38a169;
+            border-left: 4px solid #2f855a;
+        }
+
+        .toast-error {
+            background-color: #e53e3e;
+            border-left: 4px solid #c53030;
+        }
+
+        .toast-warning {
+            background-color: #dd6b20;
+            border-left: 4px solid #c05621;
+        }
+
+        .toast-info {
+            background-color: #3182ce;
+            border-left: 4px solid #2c5282;
+        }
+        /* Confirmation Dialog Styles */
+        #confirmation-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        #confirmation-dialog.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .confirmation-content {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+            padding: 1.5rem;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        #confirmation-dialog.active .confirmation-content {
+            transform: translateY(0);
+        }
+
+        .confirmation-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .confirmation-title i {
+            margin-right: 0.75rem;
+            font-size: 1.5rem;
+        }
+
+        .confirmation-message {
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .confirmation-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .confirmation-button {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        #confirmation-cancel {
+            background-color: #f7fafc;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+
+        #confirmation-cancel:hover {
+            background-color: #edf2f7;
+        }
+
+        #confirmation-confirm {
+            background-color: #e53e3e;
+            color: white;
+            border: 1px solid #c53030;
+        }
+
+        #confirmation-confirm:hover {
+            background-color: #c53030;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirmation-dialog">
+        <div class="confirmation-content">
+            <h3 class="confirmation-title">
+                <i class="fas fa-exclamation-circle text-red-500"></i>
+                <span id="confirmation-title">Confirmation requise</span>
+            </h3>
+            <p class="confirmation-message" id="confirmation-message">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div class="confirmation-buttons">
+                <button class="confirmation-button" id="confirmation-cancel">Annuler</button>
+                <button class="confirmation-button" id="confirmation-confirm">Confirmer</button>
+            </div>
+        </div>
+    </div>    
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+    
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar -->
+        <aside class="sidebar shadow-md w-full md:w-64 md:fixed md:h-full mobile-sidebar" id="sidebar">
+            <div class="p-4 flex justify-between items-center">
+                <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-15">
+                <button id="close-sidebar" class="md:hidden text-gray-500">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="border-t border-gray-200 mt-2"></div>
+            <div class="p-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-bio-primary flex items-center justify-center text-white">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-800" id="user-name">Administrateur</h4>
+                        <span class="text-xs text-gray-500" id="user-role">Admin</span>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 mt-2"></div>
+            <nav class="mt-4">
+                <ul class="space-y-1 px-3">
+                    <li>
+                        <a href="Dashboard.html" id="dash" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-chart-line mr-3 text-gray-500"></i>
+                            <span>Tableau de bord</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="documents.html" id="documents" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-file-alt mr-3 text-gray-500"></i>
+                            <span>Documents</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="orders.html" id="ord" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-clipboard-list mr-3 text-gray-500"></i>
+                            <span>Commandes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="products.html" id="products" class="nav-link active flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-box mr-3 text-bio-primary"></i>
+                            <span>Produits</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="fornisseurs.html" id="forn" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-truck mr-3 text-gray-500"></i>
+                            <span>Fournisseurs</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="invoices.html" id="inv" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-all">
+                            <i class="fa-solid fa-file-invoice mr-3 text-gray-500"></i>
+                            <span>Factures</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="p-4 md:absolute md:bottom-0 w-full md:w-64">
+                <button id="logout-btn" class="w-full flex items-center justify-center px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-all">
+                    <i class="fa-solid fa-sign-out-alt mr-2"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="md:ml-64 flex-1 p-4">
+            <div class="container mx-auto px-2">
+                <!-- Mobile Header -->
+                <div class="md:hidden flex justify-between items-center mb-4">
+                    <button id="open-sidebar" class="text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <img src="./Untitled-1-01.png" alt="BIO ZAGORA Logo" class="h-8">
+                    <button id="mobile-refresh" class="text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-sync-alt"></i>
+                    </button>
+                </div>
+                
+                <!-- Header -->
+                <div class="dashboard-header p-4 mb-6 flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-4 md:mb-0">
+                        <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <i class="fa-solid fa-box mr-2 text-bio-primary"></i>
+                            Gestion des Produits
+                        </h1>
+                        <p class="text-gray-500 text-sm">Gérez l'inventaire et les stocks de vos produits</p>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <div class="text-sm bg-gray-100 px-3 py-1 rounded-full">
+                                <i class="fa-solid fa-sync-alt mr-1 text-bio-primary" id="sync-indicator"></i>
+                                <span class="text-xs text-gray-500" id="last-updated">Dernière mise à jour: à l'instant</span>
+                            </div>
+                            <button id="refresh-btn" class="bg-white p-2 rounded-full shadow-sm hover:shadow-md transition-all" title="Rafraîchir les données">
+                                <i class="fa-solid fa-sync-alt text-bio-primary"></i>
+                            </button>
+                        </div>
+                        <div class="text-center">
+                            <div id="current-time" class="text-lg font-medium text-gray-700">00:00:00</div>
+                            <div class="text-sm text-gray-500">
+                                <span id="current-day">Jour</span>,
+                                <span id="current-date">dd.mm.yyyy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white rounded-lg shadow-sm stat-card overflow-hidden">
+                        <div class="card-header-gradient">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">Produits Totaux</h3>
+                                <div class="tooltip-trigger">
+                                    <i class="fa-solid fa-circle-info text-xs"></i>
+                                    <div class="tooltip-content">Nombre total de produits dans l'inventaire</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-2xl font-bold" id="total-products">--</p>
+                                </div>
+                                <div class="bg-green-100 p-3 rounded-full">
+                                    <i class="fa-solid fa-box text-2xl text-green-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-sm stat-card overflow-hidden">
+                        <div class="card-header-gradient">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">En Rupture</h3>
+                                <div class="tooltip-trigger">
+                                    <i class="fa-solid fa-circle-info text-xs"></i>
+                                    <div class="tooltip-content">Produits actuellement en rupture de stock</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-2xl font-bold" id="out-of-stock-count">--</p>
+                                    <p class="text-xs text-gray-500 flex items-center mt-1" id="stock-trend"></p>
+                                </div>
+                                <div class="bg-red-100 p-3 rounded-full">
+                                    <i class="fa-solid fa-triangle-exclamation text-2xl text-red-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-sm stat-card overflow-hidden">
+                        <div class="card-header-gradient">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">Faible Stock</h3>
+                                <div class="tooltip-trigger">
+                                    <i class="fa-solid fa-circle-info text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-2xl font-bold" id="low-stock-count">--</p>
+                                    <p class="text-xs text-gray-500 flex items-center mt-1" id="low-stock-trend"></p>
+                                </div>
+                                <div class="bg-yellow-100 p-3 rounded-full">
+                                    <i class="fa-solid fa-exclamation text-2xl text-yellow-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-sm stat-card overflow-hidden">
+                        <div class="card-header-gradient">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">Catégories</h3>
+                                <div class="tooltip-trigger">
+                                    <i class="fa-solid fa-circle-info text-xs"></i>
+                                    <div class="tooltip-content">Nombre de catégories de produits</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-2xl font-bold" id="categories-count">--</p>
+                                </div>
+                                <div class="bg-purple-100 p-3 rounded-full">
+                                    <i class="fa-solid fa-tags text-2xl text-purple-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Category Distribution Chart -->
+                    <div class="bg-white rounded-lg shadow-sm p-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-chart-pie text-bio-primary mr-2"></i>
+                                Répartition par Catégorie
+                            </h2>
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-500 mr-2">Afficher:</span>
+                                <select id="chart-category-limit" class="px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary">
+                                    <option value="5">Top 5</option>
+                                    <option value="10" selected>Top 10</option>
+                                    <option value="20">Top 20</option>
+                                    <option value="0">Toutes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Stock Status Chart -->
+                    <div class="bg-white rounded-lg shadow-sm p-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-semibold text-gray-800">
+                                <i class="fa-solid fa-boxes-stacked text-bio-primary mr-2"></i>
+                                État du Stock
+                            </h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="stockChart"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2 bg-green-50 rounded">
+                                <span class="text-sm font-medium text-green-800">En Stock</span>
+                                <span class="block text-lg font-bold" id="in-stock-count">0</span>
+                            </div>
+                            <div class="p-2 bg-yellow-50 rounded">
+                                <span class="text-sm font-medium text-yellow-800">Faible Stock</span>
+                                <span class="block text-lg font-bold" id="low-stock-chart-count">0</span>
+                            </div>
+                            <div class="p-2 bg-red-50 rounded">
+                                <span class="text-sm font-medium text-red-800">En Rupture</span>
+                                <span class="block text-lg font-bold" id="out-stock-count">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Alerts -->
+                <div class="bg-white rounded-lg shadow-sm mb-6 overflow-hidden">
+                    <div class="p-4 bg-red-50 border-b border-gray-200 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-800">
+                            <i class="fa-solid fa-bell text-red-500 mr-2"></i>
+                            Alertes de Stock
+                        </h2>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-600">Affichage <span id="alerts-showing">0</span> sur <span id="alerts-total">0</span> alertes</span>
+                            <button id="prev-alert" class="px-2 py-1 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50" disabled>
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button id="next-alert" class="px-2 py-1 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50" disabled>
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="stock-alerts">
+                            <!-- Stock alert cards will be dynamically inserted here -->
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fa-solid fa-spinner fa-spin fa-2x mb-3"></i>
+                                <p>Chargement des alertes...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Management -->
+                <div class="bg-white rounded-lg shadow-sm mb-6 overflow-hidden">
+                    <div class="p-4 store-header border-b border-gray-200 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-800">
+                            <i class="fa-solid fa-box-open text-bio-primary mr-2"></i>
+                            Liste des Produits
+                        </h2>
+                        <div class="flex flex-wrap gap-2">
+                            <div class="relative">
+                                <input type="text" id="search-product" placeholder="Rechercher des produits..." class="px-5 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary">
+                                <i class="fa-solid fa-search absolute right-3 top-3 text-gray-400"></i>
+                            </div>
+                            <div class="relative">
+                                <select id="filter-status" class="px-5 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary appearance-none">
+                                    <option value="all">Tous les statuts</option>
+                                    <option value="En stock">En Stock</option>
+                                    <option value="Rupture">En Rupture</option>
+                                    <option value="Expire">Expiré</option>
+                                    <option value="Expire bientôt">Expire bientôt</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down absolute right-3 top-3 text-gray-400 pointer-events-none"></i>
+                            </div>
+                            <div class="relative">
+                                <select id="filter-category" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary appearance-none">
+                                    <option value="all">Toutes catégories</option>
+                                    <!-- Categories will be populated dynamically -->
+                                </select>
+                                <i class="fa-solid fa-chevron-down absolute right-3 top-3 text-gray-400 pointer-events-none"></i>
+                            </div>
+                            <div class="relative">
+                                <select id="filter-supplier" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-bio-primary appearance-none">
+                                    <option value="all">Tous les fournisseurs</option>
+                                    <!-- Suppliers will be populated dynamically -->
+                                </select>
+                                <i class="fa-solid fa-chevron-down absolute right-3 top-3 text-gray-400 pointer-events-none"></i>
+                            </div>
+                            <button id="export-products" class="btn-bio-outline px-4 py-2 rounded-lg flex items-center">
+                                <i class="fa-solid fa-file-export mr-2"></i>
+                                Exporter
+                            </button>
+                            <button id="add-product-btn" class="btn-bio-primary px-4 py-2 rounded-lg flex items-center">
+                                <i class="fa-solid fa-plus mr-2"></i>
+                                Ajouter
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="table table-hover w-full">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Catégorie</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fournisseur</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix Achat</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix Vente</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expiration</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table-body">
+                                <!-- Product rows will be dynamically inserted here -->
+                                <tr>
+                                    <td colspan="10" class="px-4 py-6 text-center text-gray-500">
+                                        <i class="fa-solid fa-spinner fa-spin fa-lg mb-3"></i>
+                                        <p>Chargement des produits...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="px-4 py-3 border-t border-gray-200 flex items-center justify-between">
+                        <div class="text-sm text-gray-500">
+                            Affichage <span id="products-showing">0</span> sur <span id="products-total">0</span> produits
+                        </div>
+                        <div class="flex space-x-1">
+                            <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50" id="prev-page">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <div id="pagination" class="flex space-x-1">
+                                <!-- Pagination buttons will be dynamically inserted here -->
+                            </div>
+                            <button class="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-50" id="next-page">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-bio-primary text-white">
+                    <h5 class="modal-title" id="productModalLabel">Ajouter un Produit</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="product-form">
+                        <input type="hidden" id="product-id">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="product-id-display" class="form-label">ID Produit</label>
+                                <input type="text" class="form-control" id="product-id-display" readonly>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="product-code" class="form-label">Code EAN-13</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="product-code" required pattern="[0-9]{13}" title="13 chiffres requis">
+                                    <button type="button" class="btn btn-outline-secondary" id="generate-code">
+                                        <i class="fas fa-barcode"></i> Générer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="product-name" class="form-label">Nom du Produit</label>
+                                <input type="text" class="form-control" id="product-name" required>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="product-category" class="form-label">Catégorie</label>
+                                <div class="input-group">
+                                    <select class="form-select" id="product-category" required>
+                                        <option value="">Sélectionner une catégorie</option>
+                                        <!-- Categories will be populated dynamically -->
+                                    </select>
+                                    <button type="button" class="btn btn-outline-secondary" id="add-category-btn">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="product-supplier" class="form-label">Fournisseur</label>
+                                <select class="form-select" id="product-supplier" required>
+                                    <option value="">Sélectionner un fournisseur</option>
+                                    <!-- Suppliers will be populated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="product-stock" class="form-label">Stock Actuel</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control stock-input" id="product-stock" min="0" required>
+                                    <span class="input-group-text">unités</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="product-purchase-price" class="form-label">Prix Achat (MAD)</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="product-purchase-price" step="0.01" min="0" required>
+                                    <span class="input-group-text">MAD</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="product-sale-price" class="form-label">Prix Vente (MAD)</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="product-sale-price" step="0.01" min="0" required>
+                                    <span class="input-group-text">MAD</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="product-threshold" class="form-label">Seuil d'Alerte</label>
+                                <input type="number" class="form-control" id="product-threshold" min="0" value="5">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="product-expiry-date" class="form-label">Date d'Expiration</label>
+                                <input type="date" class="form-control" id="product-expiry-date">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-bio-primary" id="save-product">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-bio-primary text-white">
+                    <h5 class="modal-title" id="categoryModalLabel">Ajouter une Catégorie</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="category-form">
+                        <div class="mb-3">
+                            <label for="category-name" class="form-label">Nom de la Catégorie</label>
+                            <input type="text" class="form-control" id="category-name" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-bio-primary" id="save-category">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteModalLabel">Supprimer Produit</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="delete-product-id">
+                    <p>Êtes-vous sûr de vouloir supprimer le produit <strong id="delete-product-name"></strong> ?</p>
+                    <p class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> Cette action est irréversible.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger" id="confirm-delete">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restock Modal -->
+    <div class="modal fade" id="restockModal" tabindex="-1" aria-labelledby="restockModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-bio-primary text-white">
+                    <h5 class="modal-title" id="restockModalLabel">Réapprovisionner</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="restock-product-id">
+                    <p>Réapprovisionnement de <strong id="restock-product-name"></strong></p>
+                    <div class="mb-3">
+                        <label for="restock-amount" class="form-label">Quantité à ajouter :</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="restock-amount" min="1" value="10">
+                            <span class="input-group-text">unités</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-bio-primary" id="confirm-restock">Confirmer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+<script>
+    // Global variables
+    let currentPage = 1;
+    let currentAlertPage = 1;
+    const itemsPerPage = 10;
+    const alertsPerPage = 6;
+    let allProducts = [];
+    let filteredProducts = [];
+    let stockAlerts = [];
+    let categoryChart, stockChart;
+    let categories = [];
+    let suppliers = [];
+    
+    // DOM elements
+    const productModal = new bootstrap.Modal(document.getElementById('productModal'));
+    const categoryModal = new bootstrap.Modal(document.getElementById('categoryModal'));
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    const restockModal = new bootstrap.Modal(document.getElementById('restockModal'));
+    
+    // Date and Time
+    function updateDateTime() {
+        const now = new Date();
+        const hours = now.getHours().toString().padStart(2, "0");
+        const minutes = now.getMinutes().toString().padStart(2, "0");
+        const seconds = now.getSeconds().toString().padStart(2, "0");
+        document.getElementById("current-time").textContent = `${hours}:${minutes}:${seconds}`;
+        
+        const day = now.getDate().toString().padStart(2, "0");
+        const months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+        const month = months[now.getMonth()];
+        const year = now.getFullYear();
+        document.getElementById("current-date").textContent = `${day} ${month} ${year}`;
+        
+        const daysOfWeek = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+        const dayName = daysOfWeek[now.getDay()];
+        document.getElementById("current-day").textContent = dayName;
+        
+        // Update last updated time
+        document.getElementById("last-updated").textContent = `Dernière mise à jour: ${hours}:${minutes}`;
+    }
+    
+    // Initialize charts
+    function initCharts() {
+        const categoryCtx = document.getElementById('categoryChart')?.getContext('2d');
+        const stockCtx = document.getElementById('stockChart')?.getContext('2d');
+        
+        if (categoryCtx) {
+            categoryChart = new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+        
+        if (stockCtx) {
+            stockChart = new Chart(stockCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['En Stock', 'Faible Stock', 'En Rupture'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: [
+                            '#3b8c6e',
+                            '#f9a826',
+                            '#e74c3c'
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Check if a date is within 6 months from now
+    function isExpiringSoon(expiryDate) {
+        if (!expiryDate) return false;
+        
+        const today = new Date();
+        const sixMonthsFromNow = new Date();
+        sixMonthsFromNow.setMonth(sixMonthsFromNow.getMonth() + 6);
+        
+        const expiry = new Date(expiryDate);
+        return expiry <= sixMonthsFromNow && expiry >= today;
+    }
+    
+    // Check if a date is expired
+    function isExpired(expiryDate) {
+        if (!expiryDate) return false;
+        
+        const today = new Date();
+        const expiry = new Date(expiryDate);
+        return expiry < today;
+    }
+    
+    // Format date for display
+    function formatDate(dateString) {
+        if (!dateString) return 'N/A';
+        
+        const date = new Date(dateString);
+        return date.toLocaleDateString('fr-FR');
+    }
+
+    // Update charts with data
+    function updateCharts() {
+        if (!categoryChart || !stockChart) return;
+        
+        if (!allProducts || allProducts.length === 0) {
+            categoryChart.data.labels = ['Aucune donnée'];
+            categoryChart.data.datasets[0].data = [1];
+            categoryChart.data.datasets[0].backgroundColor = ['#e0e0e0'];
+            
+            stockChart.data.labels = ['Aucune donnée'];
+            stockChart.data.datasets[0].data = [0];
+            stockChart.data.datasets[0].backgroundColor = ['#e0e0e0'];
+        } else {
+            // Category distribution
+            const categoryCounts = {};
+            allProducts.forEach(product => {
+                const category = product.Famille || 'Non catégorisé';
+                categoryCounts[category] = (categoryCounts[category] || 0) + 1;
+            });
+            
+            // Sort categories by count and limit based on selection
+            const limit = parseInt(document.getElementById('chart-category-limit').value) || 10;
+            const sortedCategories = Object.entries(categoryCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, limit > 0 ? limit : undefined);
+            
+            // Add "Autres" category if we're limiting
+            if (limit > 0 && Object.keys(categoryCounts).length > limit) {
+                const otherCount = Object.values(categoryCounts)
+                    .slice(limit)
+                    .reduce((sum, count) => sum + count, 0);
+                sortedCategories.push(['Autres', otherCount]);
+            }
+            
+            categoryChart.data.labels = sortedCategories.map(item => item[0]);
+            categoryChart.data.datasets[0].data = sortedCategories.map(item => item[1]);
+            
+            // Generate distinct colors for categories
+            const categoryColors = generateDistinctColors(sortedCategories.length);
+            categoryChart.data.datasets[0].backgroundColor = categoryColors;
+            
+            // Stock status
+            const inStockCount = allProducts.filter(p => p.Stock > 5).length;
+            const lowStockCount = allProducts.filter(p => p.Stock > 0 && p.Stock <= 5).length;
+            const outOfStockCount = allProducts.filter(p => p.Stock <= 0).length;
+            
+            stockChart.data.datasets[0].data = [inStockCount, lowStockCount, outOfStockCount];
+            
+            // Update the counts display
+            document.getElementById('in-stock-count').textContent = inStockCount;
+            document.getElementById('low-stock-chart-count').textContent = lowStockCount;
+            document.getElementById('out-stock-count').textContent = outOfStockCount;
+        }
+        
+        categoryChart.update();
+        stockChart.update();
+    }
+    
+    // Generate distinct colors for chart
+    function generateDistinctColors(count) {
+        const colors = [];
+        const hueStep = 360 / count;
+        
+        for (let i = 0; i < count; i++) {
+            const hue = i * hueStep;
+            colors.push(`hsl(${hue}, 70%, 60%)`);
+        }
+        
+        return colors;
+    }
+
+    // Update pagination controls
+    function updatePagination(totalPages, currentPage) {
+        const paginationContainer = document.getElementById('pagination');
+        paginationContainer.innerHTML = '';
+        
+        // Always show first page
+        if (totalPages > 0) {
+            addPageButton(1, currentPage);
+        }
+        
+        // Show ellipsis if needed
+        if (currentPage > 3) {
+            const ellipsis = document.createElement('span');
+            ellipsis.className = 'px-3 py-1';
+            ellipsis.textContent = '...';
+            paginationContainer.appendChild(ellipsis);
+        }
+        
+        // Show pages around current page
+        const startPage = Math.max(2, currentPage - 1);
+        const endPage = Math.min(totalPages - 1, currentPage + 1);
+        
+        for (let i = startPage; i <= endPage; i++) {
+            addPageButton(i, currentPage);
+        }
+        
+        // Show ellipsis if needed
+        if (currentPage < totalPages - 2) {
+            const ellipsis = document.createElement('span');
+            ellipsis.className = 'px-3 py-1';
+            ellipsis.textContent = '...';
+            paginationContainer.appendChild(ellipsis);
+        }
+        
+        // Always show last page if there's more than one page
+        if (totalPages > 1) {
+            addPageButton(totalPages, currentPage);
+        }
+        
+        // Enable/disable prev/next buttons
+        document.getElementById('prev-page').disabled = currentPage === 1;
+        document.getElementById('next-page').disabled = currentPage === totalPages;
+    }
+    
+    function addPageButton(pageNumber, currentPage) {
+        const button = document.createElement('button');
+        button.className = `px-3 py-1 border rounded-md ${pageNumber === currentPage ? 'bg-bio-primary text-white border-bio-primary' : 'border-gray-300 hover:bg-gray-50'}`;
+        button.textContent = pageNumber;
+        button.addEventListener('click', () => {
+            loadProductsTable(
+                document.getElementById('search-product').value,
+                document.getElementById('filter-status').value,
+                document.getElementById('filter-category').value,
+                document.getElementById('filter-supplier').value,
+                pageNumber
+            );
+        });
+        document.getElementById('pagination').appendChild(button);
+    }
+
+    // Fetch products from the API
+    async function fetchProducts() {
+        try {
+            document.getElementById('sync-indicator').classList.add('fa-spin');
+            
+            const response = await fetch('http://192.168.0.244:3000/api/products');
+            if (!response.ok) throw new Error('Échec du chargement des produits');
+            
+            allProducts = await response.json();
+            updateStatistics();
+            updateCharts();
+            loadProductsTable();
+            loadStockAlerts();
+            
+            // Fetch categories and suppliers from their respective endpoints
+            await fetchCategories();
+            await fetchSuppliers();
+            
+        } catch (error) {
+            console.error('Erreur lors du chargement des produits:', error);
+           showToast('Échec du chargement des produits. Veuillez réessayer.');
+        } finally {
+            document.getElementById('sync-indicator').classList.remove('fa-spin');
+        }
+    }
+    
+    // Fetch categories from API
+    async function fetchCategories() {
+        try {
+            const response = await fetch('http://192.168.0.244:3000/api/categories');
+            if (!response.ok) throw new Error('Échec du chargement des catégories');
+            
+            categories = await response.json();
+            updateCategoryFilter(categories);
+            updateCategoryDropdown(categories);
+        } catch (error) {
+            console.error('Erreur lors du chargement des catégories:', error);
+        }
+    }
+    
+    // Fetch suppliers from API
+    async function fetchSuppliers() {
+        try {
+            const response = await fetch('http://192.168.0.244:3000/api/suppliers');
+            if (!response.ok) throw new Error('Échec du chargement des fournisseurs');
+            
+            suppliers = await response.json();
+            updateSupplierFilter(suppliers);
+            updateSupplierDropdown(suppliers);
+        } catch (error) {
+            console.error('Erreur lors du chargement des fournisseurs:', error);
+        }
+    }
+    
+    // Update category filter dropdown
+    function updateCategoryFilter(categories) {
+        const filter = document.getElementById('filter-category');
+        filter.innerHTML = '<option value="all">Toutes catégories</option>';
+        
+        categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category.nom || category; // Handle both object and string
+            option.textContent = category.nom || category;
+            filter.appendChild(option);
+        });
+    }
+    
+    // Update supplier filter dropdown
+    function updateSupplierFilter(suppliers) {
+        const filter = document.getElementById('filter-supplier');
+        filter.innerHTML = '<option value="all">Tous les fournisseurs</option>';
+        
+        suppliers.forEach(supplier => {
+            const option = document.createElement('option');
+            option.value = supplier.nom || supplier; // Handle both object and string
+            option.textContent = supplier.nom || supplier;
+            filter.appendChild(option);
+        });
+    }
+    
+    // Update category dropdown in modal
+    function updateCategoryDropdown(categories) {
+        const dropdown = document.getElementById('product-category');
+        dropdown.innerHTML = '<option value="">Sélectionner une catégorie</option>';
+        categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category.id; // Use ID as value
+            option.textContent = category.nom;
+            dropdown.appendChild(option);
+        });
+    }
+    
+    // Update supplier dropdown in modal
+    function updateSupplierDropdown(suppliers) {
+        const dropdown = document.getElementById('product-supplier');
+        dropdown.innerHTML = '<option value="">Sélectionner un fournisseur</option>';
+        suppliers.forEach(supplier => {
+            const option = document.createElement('option');
+            option.value = supplier.id; // Use ID as value
+            option.textContent = supplier.nom;
+            dropdown.appendChild(option);
+        });
+    }
+
+    // Load products table - SINGLE VERSION ONLY
+    function loadProductsTable(searchTerm = '', statusFilter = 'all', categoryFilter = 'all', supplierFilter = 'all', page = 1) {
+        const tableBody = document.getElementById('products-table-body');
+        tableBody.innerHTML = '';
+        
+        filteredProducts = allProducts.filter(product => {
+            // Handle null/undefined values by converting to empty string
+            const designation = product.Designation || '';
+            const code = product.Code || '';
+            const id = product.ID_ARTICLE || '';
+            const famille = product.Famille || '';
+            const fornisseur = product.Fornisseur || '';
+            const expiryDate = product.Date_Expiration || '';
+            
+            const matchesSearch = !searchTerm || 
+                designation.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                id.toLowerCase().includes(searchTerm.toLowerCase());
+            
+            let matchesStatus = true;
+            if (statusFilter !== 'all') {
+                if (statusFilter === 'En stock') {
+                    matchesStatus = product.Stock > 0;
+                } else if (statusFilter === 'Rupture') {
+                    matchesStatus = product.Stock <= 0;
+                } else if (statusFilter === 'Expire') {
+                    matchesStatus = isExpired(product.Date_Expiration);
+                } else if (statusFilter === 'Expire bientôt') {
+                    matchesStatus = isExpiringSoon(product.Date_Expiration);
+                }
+            }
+            
+            const matchesCategory = categoryFilter === 'all' || 
+                famille === categoryFilter;
+            
+            const matchesSupplier = supplierFilter === 'all' || 
+                fornisseur === supplierFilter;
+            
+            return matchesSearch && matchesStatus && matchesCategory && matchesSupplier;
+        });
+            
+        const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+        const startIndex = (page - 1) * itemsPerPage;
+        const paginatedProducts = filteredProducts.slice(startIndex, startIndex + itemsPerPage);
+        
+        document.getElementById('products-showing').textContent = paginatedProducts.length;
+        document.getElementById('products-total').textContent = filteredProducts.length;
+        
+        if (paginatedProducts.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="11" class="px-4 py-6 text-center text-gray-500">
+                        <i class="fa-solid fa-inbox text-2xl mb-3 text-gray-400"></i>
+                        <p>Aucun produit trouvé</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        paginatedProducts.forEach(product => {
+            let status = product.Stock > 5 ? 'En stock' : product.Stock > 0 ? 'Stock faible' : 'Rupture';
+            let statusClass = status === 'En stock' ? 'status-en-stock' : status === 'Stock faible' ? 'status-faible' : 'status-rupture';
+            
+            // Check expiration status
+            let expiryStatus = '';
+            if (isExpired(product.Date_Expiration)) {
+                status = 'Expiré';
+                statusClass = 'status-expired';
+                expiryStatus = `<span class="expiry-badge expiry-danger">Expiré</span>`;
+            } else if (isExpiringSoon(product.Date_Expiration)) {
+                expiryStatus = `<span class="expiry-badge expiry-soon">Expire bientôt</span>`;
+            }
+        
+            // Safely handle Prix_Achat and Prix_Vente
+            const prixAchat = parseFloat(product.Prix_Achat) || 0;
+            const prixVente = parseFloat(product.Prix_Vente) || 0;
+        
+            const row = document.createElement('tr');
+            row.className = 'border-b border-gray-200 hover:bg-gray-50';
+            row.innerHTML = `
+                <td class="px-4 py-3 text-sm font-medium text-gray-900">${product.ID_ARTICLE || 'N/A'}</td>
+                <td class="px-4 py-3 text-sm font-medium text-gray-900">${product.Code || 'N/A'}</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${product.Designation || 'N/A'}</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${product.Famille || 'Non catégorisé'}</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${product.Fornisseur || 'Non spécifié'}</td>
+                <td class="px-4 py-3 text-sm">
+                    <span class="status-badge ${statusClass}">${status}</span>
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700">${product.Stock}</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${prixAchat.toFixed(2)} MAD</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${prixVente.toFixed(2)} MAD</td>
+                <td class="px-4 py-3 text-sm text-gray-700">
+                    ${formatDate(product.Date_Expiration)}
+                    ${expiryStatus || ''}
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700">
+                    <div class="flex space-x-2">
+                        <button class="edit-product-btn px-2 py-1 text-green-600 hover:bg-green-50 rounded" data-id="${product.ID_ARTICLE}" title="Modifier">
+                            <i class="fa-solid fa-edit"></i>
+                        </button>
+                        <button class="delete-product-btn px-2 py-1 text-red-600 hover:bg-red-50 rounded" data-id="${product.ID_ARTICLE}" title="Supprimer">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        <button class="restock-product-btn px-2 py-1 text-blue-600 hover:bg-blue-50 rounded" data-id="${product.ID_ARTICLE}" title="Réapprovisionner">
+                            <i class="fa-solid fa-boxes-packing"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+        
+        updatePagination(totalPages, page);
+    }
+
+    // Update statistics
+    function updateStatistics() {
+        document.getElementById('total-products').textContent = allProducts.length.toLocaleString();
+        
+        const outOfStockItems = allProducts.filter(product => product.Stock <= 0);
+        document.getElementById('out-of-stock-count').textContent = outOfStockItems.length.toLocaleString();
+        
+        const lowStockItems = allProducts.filter(product => product.Stock > 0 && product.Stock <= 5);
+        document.getElementById('low-stock-count').textContent = lowStockItems.length.toLocaleString();
+        
+        const expiredItems = allProducts.filter(product => isExpired(product.Date_Expiration));
+        const expiringSoonItems = allProducts.filter(product => isExpiringSoon(product.Date_Expiration));
+        
+        const uniqueCategories = [...new Set(allProducts.map(product => product.Famille))];
+        document.getElementById('categories-count').textContent = uniqueCategories.length.toLocaleString();
+    }
+
+    // Load stock alerts
+    function loadStockAlerts() {
+        // Include both low stock and expiring products in alerts
+        stockAlerts = allProducts.filter(product => 
+            product.Stock <= 5 || // Low stock or out of stock
+            isExpiringSoon(product.Date_Expiration) || // Expiring soon
+            isExpired(product.Date_Expiration) // Expired
+        );
+        
+        document.getElementById('alerts-total').textContent = stockAlerts.length.toLocaleString();
+        showPaginatedAlerts();
+    }
+    
+    function showPaginatedAlerts() {
+        const alertsContainer = document.getElementById('stock-alerts');
+        alertsContainer.innerHTML = '';
+        
+        const totalAlerts = stockAlerts.length;
+        const startIndex = (currentAlertPage - 1) * alertsPerPage;
+        const paginatedAlerts = stockAlerts.slice(startIndex, startIndex + alertsPerPage);
+        
+        document.getElementById('alerts-showing').textContent = paginatedAlerts.length.toLocaleString();
+        
+        if (paginatedAlerts.length === 0) {
+            alertsContainer.innerHTML = `
+                <div class="col-span-3 p-4 bg-green-50 rounded-lg text-center">
+                    <i class="fa-solid fa-check-circle text-green-500 text-xl mb-2"></i>
+                    <p class="text-green-700">Aucune alerte de stock pour le moment.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        paginatedAlerts.forEach(product => {
+            let alertLevel = '';
+            let alertIcon = '';
+            let alertTitle = '';
+            let alertMessage = '';
+            
+            if (isExpired(product.Date_Expiration)) {
+                alertLevel = 'high';
+                alertIcon = 'fa-triangle-exclamation text-red-600';
+                alertTitle = 'Produit expiré';
+                alertMessage = `Expiré le ${formatDate(product.Date_Expiration)}`;
+            } else if (isExpiringSoon(product.Date_Expiration)) {
+                alertLevel = 'medium';
+                alertIcon = 'fa-exclamation text-yellow-600';
+                alertTitle = 'Produit expire bientôt';
+                alertMessage = `Expire le ${formatDate(product.Date_Expiration)}`;
+            } else if (product.Stock <= 0) {
+                alertLevel = 'high';
+                alertIcon = 'fa-triangle-exclamation text-red-600';
+                alertTitle = 'Rupture de stock';
+                alertMessage = 'Stock: 0';
+            } else if (product.Stock <= 5) {
+                alertLevel = 'medium';
+                alertIcon = 'fa-exclamation text-yellow-600';
+                alertTitle = 'Stock faible';
+                alertMessage = `Stock: ${product.Stock}`;
+            }
+            
+            const alertCard = document.createElement('div');
+            alertCard.className = `p-4 rounded-lg ${alertLevel === 'high' ? 'bg-red-50 border-l-4 border-red-500' : alertLevel === 'medium' ? 'bg-yellow-50 border-l-4 border-yellow-500' : 'bg-green-50 border-l-4 border-green-500'}`;
+            alertCard.innerHTML = `
+                <div class="flex items-start">
+                    <div class="mr-2">
+                        <i class="fa-solid ${alertIcon} text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-semibold">${product.Designation}</h4>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-sm">${alertMessage}</span>
+                            <span class="text-sm ${alertLevel === 'high' ? 'text-red-600' : alertLevel === 'medium' ? 'text-yellow-600' : 'text-green-600'} font-bold">${alertTitle}</span>
+                        </div>
+                        ${product.Stock <= 5 ? `
+                        <div class="mt-3 flex items-center">
+                            <input type="number" class="form-control restock-input" id="restock-${product.ID_ARTICLE}" min="1" value="10">
+                            <span class="text-sm text-gray-500 mx-2">unités</span>
+                            <button class="btn-bio-primary px-3 py-1 text-sm rounded restock-btn" data-id="${product.ID_ARTICLE}">
+                                <i class="fa-solid fa-plus mr-1"></i> Réappro.
+                            </button>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            alertsContainer.appendChild(alertCard);
+        });
+        
+        document.getElementById('prev-alert').disabled = currentAlertPage === 1;
+        document.getElementById('next-alert').disabled = currentAlertPage === Math.ceil(stockAlerts.length / alertsPerPage);
+    }
+
+    // Open the add/edit product modal
+    async function openProductModal(productId = null) {
+        const modalTitle = document.getElementById('productModalLabel');
+        const form = document.getElementById('product-form');
+        
+        form.reset();
+        
+        if (productId) {
+            modalTitle.textContent = 'Modifier Produit';
+            const product = allProducts.find(p => p.ID_ARTICLE === productId);
+            if (product) {
+                document.getElementById('product-id').value = product.ID_ARTICLE;
+                document.getElementById('product-id-display').value = product.ID_ARTICLE;
+                document.getElementById('product-code').value = product.Code;
+                document.getElementById('product-name').value = product.Designation;
+                
+                // Find category ID by name
+                const categoryObj = categories.find(cat => cat.nom === product.Famille);
+                document.getElementById('product-category').value = categoryObj ? categoryObj.id : '';
+                // Find supplier ID by name
+                const supplierObj = suppliers.find(sup => sup.nom === product.Fornisseur);
+                document.getElementById('product-supplier').value = supplierObj ? supplierObj.id : '';
+                
+                document.getElementById('product-stock').value = product.Stock;
+                document.getElementById('product-purchase-price').value = parseFloat(product.Prix_Achat) || 0;
+                document.getElementById('product-sale-price').value = parseFloat(product.Prix_Vente) || 0;
+                
+                // Set expiry date if it exists
+                if (product.Date_Expiration) {
+                    const expiryDate = new Date(product.Date_Expiration);
+                    const formattedDate = expiryDate.toISOString().split('T')[0];
+                    document.getElementById('product-expiry-date').value = formattedDate;
+                }
+                
+                // Disable ID field in edit mode
+                document.getElementById('product-id-display').readOnly = true;
+            }
+        } else {
+            modalTitle.textContent = 'Ajouter un Produit';
+            document.getElementById('product-id').value = '';
+            
+            // Get the last ID from the server and increment it
+            try {
+                const response = await fetch('http://192.168.0.244:3000/api/articles/last-id');
+                if (!response.ok) throw new Error('Failed to get last ID');
+                
+                const data = await response.json();
+                const lastID = data.lastID || 'ART00000';
+                const numPart = parseInt(lastID.replace('ART', '')) + 1;
+                const nextID = 'ART' + numPart.toString().padStart(6, '0');
+                
+                document.getElementById('product-id-display').value = nextID;
+            } catch (error) {
+                console.error('Error getting last ID:', error);
+                // Fallback to local generation if API fails
+                document.getElementById('product-id-display').value = generateAutoIncrementCode();
+            }
+            
+            document.getElementById('product-id-display').readOnly = false;
+        }
+        
+        productModal.show();
+    }
+    
+    // Open the add category modal
+    function openCategoryModal() {
+        document.getElementById('category-form').reset();
+        categoryModal.show();
+    }
+    
+    // Save a new category
+    async function saveCategory() {
+        const categoryName = document.getElementById('category-name').value.trim();
+        
+        if (!categoryName) {
+            showToast('Veuillez entrer un nom de catégorie');
+            return;
+        }
+        
+        try {
+            const response = await fetch('http://192.168.0.244:3000/api/categories', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ nom: categoryName })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Échec de l\'ajout de la catégorie');
+            }
+            
+            // Refresh categories
+            await fetchCategories();
+            
+            // Set the new category as selected in the product form
+            const categorySelect = document.getElementById('product-category');
+            categorySelect.value = categoryName;
+            
+            categoryModal.hide();
+        } catch (error) {
+            console.error('Erreur lors de l\'ajout de la catégorie:', error);
+           showToast('Échec de l\'ajout de la catégorie. Veuillez réessayer.');
+        }
+    }
+    
+    // Generate a random EAN-13 barcode
+    function generateRandomEAN13() {
+        // EAN-13 starts with 2-3 digit country code (we'll use 20-29 for internal use)
+        const countryCode = Math.floor(20 + Math.random() * 10).toString();
+        
+        // Generate remaining 10 digits
+        let barcode = countryCode;
+        for (let i = 0; i < 10; i++) {
+           
+
+            barcode += Math.floor(Math.random() * 10).toString();
+        }
+        
+        // Calculate checksum digit
+        let sum = 0;
+        for (let i = 0; i < 12; i++) {
+            const digit = parseInt(barcode[i]);
+            sum += (i % 2 === 0) ? digit : digit * 3;
+        }
+        const checksum = (10 - (sum % 10)) % 10;
+        
+        return barcode + checksum.toString();
+    }
+    
+    // Auto-increment product ID (fallback if API fails)
+    function generateAutoIncrementCode() {
+        if (allProducts.length === 0) return 'ART00001';
+        
+        // Find the highest ID_ARTICLE
+        const maxId = Math.max(...allProducts.map(p => {
+            const numPart = p.ID_ARTICLE.replace('ART', '');
+            return parseInt(numPart, 10) || 0;
+        }));
+        
+        const nextId = maxId + 1;
+        return 'ART' + nextId.toString().padStart(6, '0');
+    }
+
+    // Open the delete confirmation modal
+    function openDeleteModal(productId) {
+        const product = allProducts.find(p => p.ID_ARTICLE === productId);
+        if (!product) return;
+        
+        document.getElementById('delete-product-id').value = product.ID_ARTICLE;
+        document.getElementById('delete-product-name').textContent = product.Designation;
+        
+        deleteModal.show();
+    }
+    
+    // Open the restock modal
+    function openRestockModal(productId) {
+        const product = allProducts.find(p => p.ID_ARTICLE === productId);
+        if (!product) return;
+        
+        document.getElementById('restock-product-id').value = product.ID_ARTICLE;
+        document.getElementById('restock-product-name').textContent = product.Designation;
+        document.getElementById('restock-amount').value = 10;
+        
+        restockModal.show();
+    }
+
+    // Save product changes
+    async function saveProduct() {
+        const productId = document.getElementById('product-id').value;
+        const productCode = document.getElementById('product-code').value;
+        const productName = document.getElementById('product-name').value;
+        const productCategory = document.getElementById('product-category').value;
+        const productSupplier = document.getElementById('product-supplier').value;
+        const productStock = parseInt(document.getElementById('product-stock').value) || 0;
+        const productPurchasePrice = parseFloat(document.getElementById('product-purchase-price').value) || 0;
+        const productSalePrice = parseFloat(document.getElementById('product-sale-price').value) || 0;
+        const productExpiryDate = document.getElementById('product-expiry-date').value;
+        
+        // Validate EAN-13 code
+        if (!/^\d{13}$/.test(productCode)) {
+            showToast('Le code EAN-13 doit contenir exactement 13 chiffres');
+            return;
+        }
+        
+        if (!productCode || !productName || !productCategory || !productSupplier || 
+            isNaN(productStock) || isNaN(productPurchasePrice) || isNaN(productSalePrice)) {
+           showToast('Veuillez remplir tous les champs requis avec des valeurs valides.');
+            return;
+        }
+        
+        const productData = {
+            id_article: productId,
+            code: productCode,
+            designation: productName,
+            categorie_id: productCategory, // <-- ID, not name
+            fournisseur_id: productSupplier, // <-- ID, not name
+            prix_achat: productPurchasePrice,
+            prix_vente: productSalePrice,
+            stock: productStock,
+            date_expiration: productExpiryDate || null
+        };
+        
+        try {
+            let response;
+            if (productId) {
+                // For existing product, include ID_ARTICLE in the URL
+                productData.id_article = productId;
+                response = await fetch(`http://192.168.0.244:3000/api/products/${productId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(productData)
+                });
+            } else {
+                // For new product, include ID_ARTICLE from the display field
+                productData.id_article = document.getElementById('product-id-display').value;
+                response = await fetch('http://192.168.0.244:3000/api/products', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(productData)
+                });
+            }
+            
+            if (!response.ok) {
+                throw new Error('Échec de l\'enregistrement du produit');
+            }
+            
+            productModal.hide();
+            await fetchProducts();
+        } catch (error) {
+            console.error('Erreur lors de l\'enregistrement du produit:', error);
+            showToast('Échec de l\'enregistrement du produit. Veuillez réessayer.');
+        }
+    }
+
+    // Delete product
+    async function deleteProduct() {
+        const productId = document.getElementById('delete-product-id').value;
+        
+        try {
+            const response = await fetch('http://192.168.0.244:3000/api/products', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ids: [productId] })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Échec de la suppression du produit');
+            }
+            
+            deleteModal.hide();
+            await fetchProducts();
+        } catch (error) {
+            console.error('Erreur lors de la suppression du produit:', error);
+            showToast('Échec de la suppression du produit. Veuillez réessayer.');
+        }
+    }
+    
+    // Restock product
+    async function restockProduct() {
+        const productId = document.getElementById('restock-product-id').value;
+        const amount = parseInt(document.getElementById('restock-amount').value);
+        
+        if (isNaN(amount) || amount <= 0) {
+           showToast('Veuillez entrer une quantité valide (nombre positif)');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`http://192.168.0.244:3000/api/products/${productId}/restock`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ amount })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Échec du réapprovisionnement');
+            }
+            
+            restockModal.hide();
+            await fetchProducts();
+        } catch (error) {
+            console.error('Erreur lors du réapprovisionnement:', error);
+           showToast('Échec du réapprovisionnement. Veuillez réessayer.');
+        }
+    }
+    
+    // Quick restock from alert card
+    async function quickRestock(productId) {
+        const amountInput = document.getElementById(`restock-${productId}`);
+        const amount = parseInt(amountInput.value);
+        
+        if (isNaN(amount) || amount <= 0) {
+           showToast('Veuillez entrer une quantité valide (nombre positif)');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`http://192.168.0.244:3000/api/products/${productId}/restock`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ amount })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Échec du réapprovisionnement');
+            }
+            
+            await fetchProducts();
+        } catch (error) {
+            console.error('Erreur lors du réapprovisionnement:', error);
+           showToast('Échec du réapprovisionnement. Veuillez réessayer.');
+        }
+    }
+    
+    // Export products to Excel
+    async function exportProducts() {
+        try {
+            const response = await fetch('http://192.168.0.244:3000/api/products/export');
+            if (!response.ok) {
+                throw new Error('Échec de l\'exportation');
+            }
+            
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'export_produits.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            console.error('Erreur lors de l\'exportation:', error);
+           showToast('Échec de l\'exportation. Veuillez réessayer.');
+        }
+    }
+
+    // Set up event listeners
+    function setupEventListeners() {
+        document.getElementById('add-product-btn').addEventListener('click', () => openProductModal());
+        document.getElementById('save-product').addEventListener('click', saveProduct);
+        document.getElementById('confirm-delete').addEventListener('click', deleteProduct);
+        document.getElementById('confirm-restock').addEventListener('click', restockProduct);
+        document.getElementById('export-products').addEventListener('click', exportProducts);
+        document.getElementById('add-category-btn').addEventListener('click', openCategoryModal);
+        document.getElementById('save-category').addEventListener('click', saveCategory);
+
+        // Generate EAN-13 barcode button
+        document.getElementById('generate-code').addEventListener('click', function() {
+            const generatedCode = generateRandomEAN13();
+            document.getElementById('product-code').value = generatedCode;
+        });
+
+        // Chart category limit change
+        document.getElementById('chart-category-limit').addEventListener('change', updateCharts);
+
+        // Search and filter events
+        document.getElementById('search-product').addEventListener('input', function() {
+            loadProductsTable(
+                this.value, 
+                document.getElementById('filter-status').value,
+                document.getElementById('filter-category').value,
+                document.getElementById('filter-supplier').value,
+                1
+            );
+        });
+        
+        document.getElementById('filter-status').addEventListener('change', function() {
+            loadProductsTable(
+                document.getElementById('search-product').value, 
+                this.value,
+                document.getElementById('filter-category').value,
+                document.getElementById('filter-supplier').value,
+                1
+            );
+        });
+        
+        document.getElementById('filter-category').addEventListener('change', function() {
+            loadProductsTable(
+                document.getElementById('search-product').value, 
+                document.getElementById('filter-status').value,
+                this.value,
+                document.getElementById('filter-supplier').value,
+                1
+            );
+        });
+        
+        document.getElementById('filter-supplier').addEventListener('change', function() {
+            loadProductsTable(
+                document.getElementById('search-product').value, 
+                document.getElementById('filter-status').value,
+                document.getElementById('filter-category').value,
+                this.value,
+                1
+            );
+        });
+        
+        document.getElementById('prev-page').addEventListener('click', function() {
+            if (currentPage > 1) {
+                loadProductsTable(
+                    document.getElementById('search-product').value,
+                    document.getElementById('filter-status').value,
+                    document.getElementById('filter-category').value,
+                    document.getElementById('filter-supplier').value,
+                    --currentPage
+                );
+            }
+        });
+        
+        document.getElementById('next-page').addEventListener('click', function() {
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                loadProductsTable(
+                    document.getElementById('search-product').value,
+                    document.getElementById('filter-status').value,
+                    document.getElementById('filter-category').value,
+                    document.getElementById('filter-supplier').value,
+                    ++currentPage
+                );
+            }
+        });
+        
+        document.getElementById('prev-alert').addEventListener('click', function() {
+            if (currentAlertPage > 1) {
+                currentAlertPage--;
+                showPaginatedAlerts();
+            }
+        });
+        
+        document.getElementById('next-alert').addEventListener('click', function() {
+            const totalPages = Math.ceil(stockAlerts.length / alertsPerPage);
+            if (currentAlertPage < totalPages) {
+                currentAlertPage++;
+                showPaginatedAlerts();
+            }
+        });
+        
+        document.getElementById('products-table-body').addEventListener('click', function(e) {
+            const target = e.target.closest('button');
+            if (!target) return;
+
+            const productId = target.getAttribute('data-id');
+
+            if (target.classList.contains('edit-product-btn')) {
+                openProductModal(productId);
+            } else if (target.classList.contains('delete-product-btn')) {
+                openDeleteModal(productId);
+            } else if (target.classList.contains('restock-product-btn')) {
+                openRestockModal(productId);
+            }
+        });
+        
+        document.getElementById('stock-alerts').addEventListener('click', function(e) {
+            const target = e.target.closest('.restock-btn');
+            if (!target) return;
+
+            const productId = target.getAttribute('data-id');
+            quickRestock(productId);
+        });
+        
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Mobile sidebar toggle
+        document.getElementById('open-sidebar').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.add('active');
+            document.getElementById('mobile-overlay').classList.add('active');
+        });
+        document.getElementById('close-sidebar').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('mobile-overlay').classList.remove('active');
+        });
+        document.getElementById('mobile-overlay').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('active');
+            this.classList.remove('active');
+        });
+
+        // Refresh buttons
+        document.getElementById('refresh-btn').addEventListener('click', fetchProducts);
+        document.getElementById('mobile-refresh').addEventListener('click', fetchProducts);
+    }
+
+    // Fetch products from the API
+    async function fetchProducts() {
+        try {
+            document.getElementById('sync-indicator').classList.add('fa-spin');
+            
+            const response = await fetch('http://192.168.0.244:3000/api/products');
+            if (!response.ok) throw new Error('Échec du chargement des produits');
+            
+            allProducts = await response.json();
+            updateStatistics();
+            updateCharts();
+            loadProductsTable();
+            loadStockAlerts();
+            
+            // Fetch categories and suppliers from their respective endpoints
+            await fetchCategories();
+            await fetchSuppliers();
+            
+        } catch (error) {
+            console.error('Erreur lors du chargement des produits:', error);
+            showToast('Échec du chargement des produits. Veuillez réessayer.');
+        } finally {
+            document.getElementById('sync-indicator').classList.remove('fa-spin');
+        }
+    }
+    
+    // Fetch categories from API
+    async function fetchCategories() {
+        try {
+            const response = await fetch('http://192.168.0.244:3000/api/categories');
+            if (!response.ok) throw new Error('Échec du chargement des catégories');
+            
+            categories = await response.json();
+            updateCategoryFilter(categories);
+            updateCategoryDropdown(categories);
+        } catch (error) {
+            console.error('Erreur lors du chargement des catégories:', error);
+        }
+    }
+    
+    // Fetch suppliers from API
+    async function fetchSuppliers() {
+        try {
+            const response = await fetch('http://192.168.0.244:3000/api/suppliers');
+            if (!response.ok) throw new Error('Échec du chargement des fournisseurs');
+            
+            suppliers = await response.json();
+            updateSupplierFilter(suppliers);
+            updateSupplierDropdown(suppliers);
+        } catch (error) {
+            console.error('Erreur lors du chargement des fournisseurs:', error);
+        }
+    }
+    
+    // Update category filter dropdown
+    function updateCategoryFilter(categories) {
+        const filter = document.getElementById('filter-category');
+        filter.innerHTML = '<option value="all">Toutes catégories</option>';
+        
+        categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category.nom || category; // Handle both object and string
+            option.textContent = category.nom || category;
+            filter.appendChild(option);
+        });
+    }
+    
+    // Update supplier filter dropdown
+    function updateSupplierFilter(suppliers) {
+        const filter = document.getElementById('filter-supplier');
+        filter.innerHTML = '<option value="all">Tous les fournisseurs</option>';
+        
+        suppliers.forEach(supplier => {
+            const option = document.createElement('option');
+            option.value = supplier.nom || supplier; // Handle both object and string
+            option.textContent = supplier.nom || supplier;
+            filter.appendChild(option);
+        });
+    }
+    
+    // Update category dropdown in modal
+    function updateCategoryDropdown(categories) {
+        const dropdown = document.getElementById('product-category');
+        dropdown.innerHTML = '<option value="">Sélectionner une catégorie</option>';
+        categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category.id; // Use ID as value
+            option.textContent = category.nom;
+            dropdown.appendChild(option);
+        });
+    }
+    
+    // Update supplier dropdown in modal
+    function updateSupplierDropdown(suppliers) {
+        const dropdown = document.getElementById('product-supplier');
+        dropdown.innerHTML = '<option value="">Sélectionner un fournisseur</option>';
+        suppliers.forEach(supplier => {
+            const option = document.createElement('option');
+            option.value = supplier.id; // Use ID as value
+            option.textContent = supplier.nom;
+            dropdown.appendChild(option);
+        });
+    }
+
+    // Load products table
+    function loadProductsTable(searchTerm = '', statusFilter = 'all', categoryFilter = 'all', supplierFilter = 'all', page = 1) {
+        const tableBody = document.getElementById('products-table-body');
+        tableBody.innerHTML = '';
+        
+        filteredProducts = allProducts.filter(product => {
+            // Handle null/undefined values by converting to empty string
+            const designation = product.Designation || '';
+            const code = product.Code || '';
+            const id = product.ID_ARTICLE || '';
+            const famille = product.Famille || '';
+            const fornisseur = product.Fornisseur || '';
+            const expiryDate = product.Date_Expiration || '';
+            
+            const matchesSearch = !searchTerm || 
+                designation.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                id.toLowerCase().includes(searchTerm.toLowerCase());
+            
+            let matchesStatus = true;
+            if (statusFilter !== 'all') {
+                if (statusFilter === 'En stock') {
+                    matchesStatus = product.Stock > 0;
+                } else if (statusFilter === 'Rupture') {
+                    matchesStatus = product.Stock <= 0;
+                } else if (statusFilter === 'Expire') {
+                    matchesStatus = isExpired(product.Date_Expiration);
+                } else if (statusFilter === 'Expire bientôt') {
+                    matchesStatus = isExpiringSoon(product.Date_Expiration);
+                }
+            }
+            
+            const matchesCategory = categoryFilter === 'all' || 
+                famille === categoryFilter;
+            
+            const matchesSupplier = supplierFilter === 'all' || 
+                fornisseur === supplierFilter;
+            
+            return matchesSearch && matchesStatus && matchesCategory && matchesSupplier;
+        });
+            
+        const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+        const startIndex = (page - 1) * itemsPerPage;
+        const paginatedProducts = filteredProducts.slice(startIndex, startIndex + itemsPerPage);
+        
+        document.getElementById('products-showing').textContent = paginatedProducts.length;
+        document.getElementById('products-total').textContent = filteredProducts.length;
+        
+        if (paginatedProducts.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="10" class="px-4 py-6 text-center text-gray-500">
+                        <i class="fa-solid fa-inbox text-2xl mb-3 text-gray-400"></i>
+                        <p>Aucun produit trouvé</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        paginatedProducts.forEach(product => {
+            let status = product.Stock > 5 ? 'En stock' : product.Stock > 0 ? 'Stock faible' : 'Rupture';
+            let statusClass = status === 'En stock' ? 'status-en-stock' : status === 'Stock faible' ? 'status-faible' : 'status-rupture';
+            
+            // Check expiration status
+            let expiryStatus = '';
+            if (isExpired(product.Date_Expiration)) {
+                status = 'Expiré';
+                statusClass = 'status-expired';
+                expiryStatus = `<span class="expiry-badge expiry-danger">Expiré</span>`;
+            } else if (isExpiringSoon(product.Date_Expiration)) {
+                expiryStatus = `<span class="expiry-badge expiry-soon">Expire bientôt</span>`;
+            }
+
+            // Safely handle Prix_Achat and Prix_Vente
+            const prixAchat = parseFloat(product.Prix_Achat) || 0;
+            const prixVente = parseFloat(product.Prix_Vente) || 0;
+
+            const row = document.createElement('tr');
+            row.className = 'border-b border-gray-200 hover:bg-gray-50';
+            row.innerHTML = `
+                <td class="px-4 py-3 text-sm font-medium text-gray-900">${product.ID_ARTICLE || 'N/A'}</td>
+                <td class="px-4 py-3 text-sm font-medium text-gray-900">${product.Code || 'N/A'}</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${product.Designation || 'N/A'}</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${product.Famille || 'Non catégorisé'}</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${product.Fornisseur || 'Non spécifié'}</td>
+                <td class="px-4 py-3 text-sm">
+                    <span class="status-badge ${statusClass}">${status}</span>
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700" style = "color : #3b8c6e">${product.Stock}</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${prixAchat.toFixed(2)} MAD</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${prixVente.toFixed(2)} MAD</td>
+                <td class="px-4 py-3 text-sm text-gray-700">
+                    ${formatDate(product.Date_Expiration)}
+                    ${expiryStatus || ''}
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700">
+                    <div class="flex space-x-2">
+                        <button class="edit-product-btn px-2 py-1 text-green-600 hover:bg-green-50 rounded" data-id="${product.ID_ARTICLE}" title="Modifier">
+                            <i class="fa-solid fa-edit"></i>
+                        </button>
+                        <button class="delete-product-btn px-2 py-1 text-red-600 hover:bg-red-50 rounded" data-id="${product.ID_ARTICLE}" title="Supprimer">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        <button class="restock-product-btn px-2 py-1 text-blue-600 hover:bg-blue-50 rounded" data-id="${product.ID_ARTICLE}" title="Réapprovisionner">
+                            <i class="fa-solid fa-boxes-packing"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+        
+        updatePagination(totalPages, page);
+    }
+
+    // Update statistics
+    function updateStatistics() {
+        document.getElementById('total-products').textContent = allProducts.length.toLocaleString();
+        
+        const outOfStockItems = allProducts.filter(product => product.Stock <= 0);
+        document.getElementById('out-of-stock-count').textContent = outOfStockItems.length.toLocaleString();
+        
+        const lowStockItems = allProducts.filter(product => product.Stock > 0 && product.Stock <= 5);
+        document.getElementById('low-stock-count').textContent = lowStockItems.length.toLocaleString();
+        
+        const expiredItems = allProducts.filter(product => isExpired(product.Date_Expiration));
+        const expiringSoonItems = allProducts.filter(product => isExpiringSoon(product.Date_Expiration));
+        
+        const uniqueCategories = [...new Set(allProducts.map(product => product.Famille))];
+        document.getElementById('categories-count').textContent = uniqueCategories.length.toLocaleString();
+    }
+
+    // Load stock alerts
+    function loadStockAlerts() {
+        // Include both low stock and expiring products in alerts
+        stockAlerts = allProducts.filter(product => 
+            product.Stock <= 5 || // Low stock or out of stock
+            isExpiringSoon(product.Date_Expiration) || // Expiring soon
+            isExpired(product.Date_Expiration) // Expired
+        );
+        
+        document.getElementById('alerts-total').textContent = stockAlerts.length.toLocaleString();
+        showPaginatedAlerts();
+    }
+    
+    function showPaginatedAlerts() {
+        const alertsContainer = document.getElementById('stock-alerts');
+        alertsContainer.innerHTML = '';
+        
+        const totalAlerts = stockAlerts.length;
+        const startIndex = (currentAlertPage - 1) * alertsPerPage;
+        const paginatedAlerts = stockAlerts.slice(startIndex, startIndex + alertsPerPage);
+        
+        document.getElementById('alerts-showing').textContent = paginatedAlerts.length.toLocaleString();
+        
+        if (paginatedAlerts.length === 0) {
+            alertsContainer.innerHTML = `
+                <div class="col-span-3 p-4 bg-green-50 rounded-lg text-center">
+                    <i class="fa-solid fa-check-circle text-green-500 text-xl mb-2"></i>
+                    <p class="text-green-700">Aucune alerte de stock pour le moment.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        paginatedAlerts.forEach(product => {
+            let alertLevel = '';
+            let alertIcon = '';
+            let alertTitle = '';
+            let alertMessage = '';
+            
+            if (isExpired(product.Date_Expiration)) {
+                alertLevel = 'high';
+                alertIcon = 'fa-triangle-exclamation text-red-600';
+                alertTitle = 'Produit expiré';
+                alertMessage = `Expiré le ${formatDate(product.Date_Expiration)}`;
+            } else if (isExpiringSoon(product.Date_Expiration)) {
+                alertLevel = 'medium';
+                alertIcon = 'fa-exclamation text-yellow-600';
+                alertTitle = 'Produit expire bientôt';
+                alertMessage = `Expire le ${formatDate(product.Date_Expiration)}`;
+            } else if (product.Stock <= 0) {
+                alertLevel = 'high';
+                alertIcon = 'fa-triangle-exclamation text-red-600';
+                alertTitle = 'Rupture de stock';
+                alertMessage = 'Stock: 0';
+            } else if (product.Stock <= 5) {
+                alertLevel = 'medium';
+                alertIcon = 'fa-exclamation text-yellow-600';
+                alertTitle = 'Stock faible';
+                alertMessage = `Stock: ${product.Stock}`;
+            }
+            
+            const alertCard = document.createElement('div');
+            alertCard.className = `p-4 rounded-lg ${alertLevel === 'high' ? 'bg-red-50 border-l-4 border-red-500' : alertLevel === 'medium' ? 'bg-yellow-50 border-l-4 border-yellow-500' : 'bg-green-50 border-l-4 border-green-500'}`;
+            alertCard.innerHTML = `
+                <div class="flex items-start">
+                    <div class="mr-2">
+                        <i class="fa-solid ${alertIcon} text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-semibold">${product.Designation}</h4>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-sm">${alertMessage}</span>
+                            <span class="text-sm ${alertLevel === 'high' ? 'text-red-600' : alertLevel === 'medium' ? 'text-yellow-600' : 'text-green-600'} font-bold">${alertTitle}</span>
+                        </div>
+                        ${product.Stock <= 5 ? `
+                        <div class="mt-3 flex items-center">
+                            <input type="number" class="form-control restock-input" id="restock-${product.ID_ARTICLE}" min="1" value="10">
+                            <span class="text-sm text-gray-500 mx-2">unités</span>
+                            <button class="btn-bio-primary px-3 py-1 text-sm rounded restock-btn" data-id="${product.ID_ARTICLE}">
+                                <i class="fa-solid fa-plus mr-1"></i> Réappro.
+                            </button>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            alertsContainer.appendChild(alertCard);
+        });
+        
+        document.getElementById('prev-alert').disabled = currentAlertPage === 1;
+        document.getElementById('next-alert').disabled = currentAlertPage === Math.ceil(stockAlerts.length / alertsPerPage);
+    }
+
+    // Open the add/edit product modal
+    async function openProductModal(productId = null) {
+        const modalTitle = document.getElementById('productModalLabel');
+        const form = document.getElementById('product-form');
+        
+        form.reset();
+        
+        if (productId) {
+            modalTitle.textContent = 'Modifier Produit';
+            const product = allProducts.find(p => p.ID_ARTICLE === productId);
+            if (product) {
+                document.getElementById('product-id').value = product.ID_ARTICLE;
+                document.getElementById('product-id-display').value = product.ID_ARTICLE;
+                document.getElementById('product-code').value = product.Code;
+                document.getElementById('product-name').value = product.Designation;
+                
+                // Find category ID by name
+                const categoryObj = categories.find(cat => cat.nom === product.Famille);
+                document.getElementById('product-category').value = categoryObj ? categoryObj.id : '';
+                // Find supplier ID by name
+                const supplierObj = suppliers.find(sup => sup.nom === product.Fornisseur);
+                document.getElementById('product-supplier').value = supplierObj ? supplierObj.id : '';
+                
+                document.getElementById('product-stock').value = product.Stock;
+                document.getElementById('product-purchase-price').value = parseFloat(product.Prix_Achat) || 0;
+                document.getElementById('product-sale-price').value = parseFloat(product.Prix_Vente) || 0;
+                
+                // Set expiry date if it exists
+                if (product.Date_Expiration) {
+                    const expiryDate = new Date(product.Date_Expiration);
+                    const formattedDate = expiryDate.toISOString().split('T')[0];
+                    document.getElementById('product-expiry-date').value = formattedDate;
+                }
+                
+                // Disable ID field in edit mode
+                document.getElementById('product-id-display').readOnly = true;
+            }
+        } else {
+            modalTitle.textContent = 'Ajouter un Produit';
+            document.getElementById('product-id').value = '';
+            
+            // Get the last ID from the server and increment it
+            try {
+                const response = await fetch('http://192.168.0.244:3000/api/articles/last-id');
+                if (!response.ok) throw new Error('Failed to get last ID');
+                
+                const data = await response.json();
+                const lastID = data.lastID || 'ART00000';
+                const numPart = parseInt(lastID.replace('ART', '')) + 1;
+                const nextID = 'ART' + numPart.toString().padStart(6, '0');
+                
+                document.getElementById('product-id-display').value = nextID;
+            } catch (error) {
+                console.error('Error getting last ID:', error);
+                // Fallback to local generation if API fails
+                document.getElementById('product-id-display').value = generateAutoIncrementCode();
+            }
+            
+            document.getElementById('product-id-display').readOnly = false;
+        }
+        
+        productModal.show();
+    }
+    
+    // Open the add category modal
+    function openCategoryModal() {
+        document.getElementById('category-form').reset();
+        categoryModal.show();
+    }
+    
+    // Save a new category
+    async function saveCategory() {
+        const categoryName = document.getElementById('category-name').value.trim();
+        
+        if (!categoryName) {
+            showToast('Veuillez entrer un nom de catégorie');
+            return;
+        }
+        
+        try {
+            const response = await fetch('http://192.168.0.244:3000/api/categories', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ nom: categoryName })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Échec de l\'ajout de la catégorie');
+            }
+            
+            // Refresh categories
+            await fetchCategories();
+            
+            // Set the new category as selected in the product form
+            const categorySelect = document.getElementById('product-category');
+            categorySelect.value = categoryName;
+            
+            categoryModal.hide();
+        } catch (error) {
+            console.error('Erreur lors de l\'ajout de la catégorie:', error);
+            showToast('Échec de l\'ajout de la catégorie. Veuillez réessayer.');
+        }
+    }
+    
+    // Generate a random EAN-13 barcode
+    function generateRandomEAN13() {
+        // EAN-13 starts with 2-3 digit country code (we'll use 20-29 for internal use)
+        const countryCode = Math.floor(20 + Math.random() * 10).toString();
+        
+        // Generate remaining 10 digits
+        let barcode = countryCode;
+        for (let i = 0; i < 10; i++) {
+            barcode += Math.floor(Math.random() * 10).toString();
+        }
+        
+        // Calculate checksum digit
+        let sum = 0;
+        for (let i = 0; i < 12; i++) {
+            const digit = parseInt(barcode[i]);
+            sum += (i % 2 === 0) ? digit : digit * 3;
+        }
+        const checksum = (10 - (sum % 10)) % 10;
+        
+        return barcode + checksum.toString();
+    }
+    
+    // Auto-increment product ID (fallback if API fails)
+    function generateAutoIncrementCode() {
+        if (allProducts.length === 0) return 'ART00001';
+        
+        // Find the highest ID_ARTICLE
+        const maxId = Math.max(...allProducts.map(p => {
+            const numPart = p.ID_ARTICLE.replace('ART', '');
+            return parseInt(numPart, 10) || 0;
+        }));
+        
+        const nextId = maxId + 1;
+        return 'ART' + nextId.toString().padStart(6, '0');
+    }
+
+    // Open the delete confirmation modal
+    function openDeleteModal(productId) {
+        const product = allProducts.find(p => p.ID_ARTICLE === productId);
+        if (!product) return;
+        
+        document.getElementById('delete-product-id').value = product.ID_ARTICLE;
+        document.getElementById('delete-product-name').textContent = product.Designation;
+        
+        deleteModal.show();
+    }
+    
+    // Open the restock modal
+    function openRestockModal(productId) {
+        const product = allProducts.find(p => p.ID_ARTICLE === productId);
+        if (!product) return;
+        
+        document.getElementById('restock-product-id').value = product.ID_ARTICLE;
+        document.getElementById('restock-product-name').textContent = product.Designation;
+        document.getElementById('restock-amount').value = 10;
+        
+        restockModal.show();
+    }
+
+    // Save product changes
+    async function saveProduct() {
+        const productId = document.getElementById('product-id').value;
+        const productCode = document.getElementById('product-code').value;
+        const productName = document.getElementById('product-name').value;
+        const productCategory = document.getElementById('product-category').value;
+        const productSupplier = document.getElementById('product-supplier').value;
+        const productStock = parseInt(document.getElementById('product-stock').value) || 0;
+        const productPurchasePrice = parseFloat(document.getElementById('product-purchase-price').value) || 0;
+        const productSalePrice = parseFloat(document.getElementById('product-sale-price').value) || 0;
+        const productExpiryDate = document.getElementById('product-expiry-date').value;
+        
+        // Validate EAN-13 code
+        if (!/^\d{13}$/.test(productCode)) {
+            showToast('Le code EAN-13 doit contenir exactement 13 chiffres');
+            return;
+        }
+        
+        if (!productCode || !productName || !productCategory || !productSupplier || 
+            isNaN(productStock) || isNaN(productPurchasePrice) || isNaN(productSalePrice)) {
+            showToast('Veuillez remplir tous les champs requis avec des valeurs valides.');
+            return;
+        }
+        
+        const productData = {
+            id_article: productId,
+            code: productCode,
+            designation: productName,
+            categorie_id: productCategory, 
+            fournisseur_id: productSupplier, 
+            prix_achat: productPurchasePrice,
+            prix_vente: productSalePrice,
+            stock: productStock,
+            date_expiration: productExpiryDate || null
+        };
+        
+        try {
+            let response;
+            if (productId) {
+                // For existing product, include ID_ARTICLE in the URL
+                productData.id_article = productId;
+                response = await fetch(`http://192.168.0.244:3000/api/products/${productId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(productData)
+                });
+            } else {
+                // For new product, include ID_ARTICLE from the display field
+                productData.id_article = document.getElementById('product-id-display').value;
+                response = await fetch('http://192.168.0.244:3000/api/products', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(productData)
+                });
+            }
+            
+            if (!response.ok) {
+                throw new Error('Échec de l\'enregistrement du produit');
+            }
+            
+            productModal.hide();
+            await fetchProducts();
+        } catch (error) {
+            console.error('Erreur lors de l\'enregistrement du produit:', error);
+            showToast('Échec de l\'enregistrement du produit. Veuillez réessayer.');
+        }
+    }
+
+    // Delete product
+    async function deleteProduct() {
+        const productId = document.getElementById('delete-product-id').value;
+        
+        try {
+            const response = await fetch('http://192.168.0.244:3000/api/products', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ids: [productId] })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Échec de la suppression du produit');
+            }
+            
+            deleteModal.hide();
+            await fetchProducts();
+        } catch (error) {
+            console.error('Erreur lors de la suppression du produit:', error);
+            showToast('Échec de la suppression du produit. Veuillez réessayer.');
+        }
+    }
+    
+    // Restock product
+    async function restockProduct() {
+        const productId = document.getElementById('restock-product-id').value;
+        const amount = parseInt(document.getElementById('restock-amount').value);
+        
+        if (isNaN(amount) || amount <= 0) {
+            showToast('Veuillez entrer une quantité valide (nombre positif)');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`http://192.168.0.244:3000/api/products/${productId}/restock`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ amount })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Échec du réapprovisionnement');
+            }
+            
+            restockModal.hide();
+            await fetchProducts();
+        } catch (error) {
+            console.error('Erreur lors du réapprovisionnement:', error);
+            showToast('Échec du réapprovisionnement. Veuillez réessayer.');
+        }
+    }
+    
+    // Quick restock from alert card
+    async function quickRestock(productId) {
+        const amountInput = document.getElementById(`restock-${productId}`);
+        const amount = parseInt(amountInput.value);
+        
+        if (isNaN(amount) || amount <= 0) {
+            showToast('Veuillez entrer une quantité valide (nombre positif)');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`http://192.168.0.244:3000/api/products/${productId}/restock`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ amount })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Échec du réapprovisionnement');
+            }
+            
+            await fetchProducts();
+        } catch (error) {
+            console.error('Erreur lors du réapprovisionnement:', error);
+            showToast('Échec du réapprovisionnement. Veuillez réessayer.');
+        }
+    }
+    
+    // Export products to Excel
+    async function exportProducts() {
+        try {
+            const response = await fetch('http://192.168.0.244:3000/api/products/export');
+            if (!response.ok) {
+                throw new Error('Échec de l\'exportation');
+            }
+            
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'export_produits.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            console.error('Erreur lors de l\'exportation:', error);
+            showToast('Échec de l\'exportation. Veuillez réessayer.');
+        }
+    }
+
+    // Set up event listeners
+    function setupEventListeners() {
+        document.getElementById('add-product-btn').addEventListener('click', () => openProductModal());
+        document.getElementById('save-product').addEventListener('click', saveProduct);
+        document.getElementById('confirm-delete').addEventListener('click', deleteProduct);
+        document.getElementById('confirm-restock').addEventListener('click', restockProduct);
+        document.getElementById('export-products').addEventListener('click', exportProducts);
+        document.getElementById('add-category-btn').addEventListener('click', openCategoryModal);
+        document.getElementById('save-category').addEventListener('click', saveCategory);
+
+        // Generate EAN-13 barcode button
+        document.getElementById('generate-code').addEventListener('click', function() {
+            const generatedCode = generateRandomEAN13();
+            document.getElementById('product-code').value = generatedCode;
+        });
+
+        // Chart category limit change
+        document.getElementById('chart-category-limit').addEventListener('change', updateCharts);
+
+        // Search and filter events
+        document.getElementById('search-product').addEventListener('input', function() {
+            loadProductsTable(
+                this.value, 
+                document.getElementById('filter-status').value,
+                document.getElementById('filter-category').value,
+                document.getElementById('filter-supplier').value,
+                1
+            );
+        });
+        
+        document.getElementById('filter-status').addEventListener('change', function() {
+            loadProductsTable(
+                document.getElementById('search-product').value, 
+                this.value,
+                document.getElementById('filter-category').value,
+                document.getElementById('filter-supplier').value,
+                1
+            );
+        });
+        
+        document.getElementById('filter-category').addEventListener('change', function() {
+            loadProductsTable(
+                document.getElementById('search-product').value, 
+                document.getElementById('filter-status').value,
+                this.value,
+                document.getElementById('filter-supplier').value,
+                1
+            );
+        });
+        
+        document.getElementById('filter-supplier').addEventListener('change', function() {
+            loadProductsTable(
+                document.getElementById('search-product').value, 
+                document.getElementById('filter-status').value,
+                document.getElementById('filter-category').value,
+                this.value,
+                1
+            );
+        });
+        
+        document.getElementById('prev-page').addEventListener('click', function() {
+            if (currentPage > 1) {
+                loadProductsTable(
+                    document.getElementById('search-product').value,
+                    document.getElementById('filter-status').value,
+                    document.getElementById('filter-category').value,
+                    document.getElementById('filter-supplier').value,
+                    --currentPage
+                );
+            }
+        });
+        
+        document.getElementById('next-page').addEventListener('click', function() {
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                loadProductsTable(
+                    document.getElementById('search-product').value,
+                    document.getElementById('filter-status').value,
+                    document.getElementById('filter-category').value,
+                    document.getElementById('filter-supplier').value,
+                    ++currentPage
+                );
+            }
+        });
+        
+        document.getElementById('prev-alert').addEventListener('click', function() {
+            if (currentAlertPage > 1) {
+                currentAlertPage--;
+                showPaginatedAlerts();
+            }
+        });
+        
+        document.getElementById('next-alert').addEventListener('click', function() {
+            const totalPages = Math.ceil(stockAlerts.length / alertsPerPage);
+            if (currentAlertPage < totalPages) {
+                currentAlertPage++;
+                showPaginatedAlerts();
+            }
+        });
+        
+        document.getElementById('products-table-body').addEventListener('click', function(e) {
+            const target = e.target.closest('button');
+            if (!target) return;
+
+            const productId = target.getAttribute('data-id');
+
+            if (target.classList.contains('edit-product-btn')) {
+                openProductModal(productId);
+            } else if (target.classList.contains('delete-product-btn')) {
+                openDeleteModal(productId);
+            } else if (target.classList.contains('restock-product-btn')) {
+                openRestockModal(productId);
+            }
+        });
+        
+        document.getElementById('stock-alerts').addEventListener('click', function(e) {
+            const target = e.target.closest('.restock-btn');
+            if (!target) return;
+
+            const productId = target.getAttribute('data-id');
+            quickRestock(productId);
+        });
+        
+        //logout button
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            // Optionally show a confirmation dialog before logging out
+            const confirmed = await showConfirmation('Êtes-vous sûr de vouloir vous déconnecter ?', 'Déconnexion');
+            if (confirmed) {
+                window.electronAPI.send('logout');
+            }
+        });
+
+        // Mobile sidebar toggle
+        document.getElementById('open-sidebar').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.add('active');
+            document.getElementById('mobile-overlay').classList.add('active');
+        });
+        document.getElementById('close-sidebar').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('mobile-overlay').classList.remove('active');
+        });
+        document.getElementById('mobile-overlay').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('active');
+            this.classList.remove('active');
+        });
+
+        // Refresh buttons
+        document.getElementById('refresh-btn').addEventListener('click', fetchProducts);
+        document.getElementById('mobile-refresh').addEventListener('click', fetchProducts);
+    }
+
+            // Toast Notification System
+        function showToast(message, type = 'success', duration = 5000) {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+
+            // Set icon based on type
+            let iconClass;
+            switch(type) {
+                case 'success':
+                    iconClass = 'fa-check-circle';
+                    break;
+                case 'error':
+                    iconClass = 'fa-exclamation-circle';
+                    break;
+                case 'warning':
+                    iconClass = 'fa-exclamation-triangle';
+                    break;
+                default:
+                    iconClass = 'fa-info-circle';
+            }
+
+            toast.innerHTML = `
+                <i class="fas ${iconClass} toast-icon"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close">&times;</button>
+            `;
+
+            // Add to container
+            toastContainer.appendChild(toast);
+
+            // Show toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            // Close button
+            toast.querySelector('.toast-close').addEventListener('click', () => {
+                hideToast(toast);
+            });
+
+            // Auto-hide
+            if (duration > 0) {
+                setTimeout(() => {
+                    hideToast(toast);
+                }, duration);
+            }
+
+            return toast;
+        }
+
+        function hideToast(toast) {
+            toast.classList.remove('show');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }
+
+        // Confirmation Dialog
+        function showConfirmation(message, title = 'Confirmation requise') {
+            return new Promise((resolve) => {
+                const dialog = document.getElementById('confirmation-dialog');
+                const titleEl = document.getElementById('confirmation-title');
+                const messageEl = document.getElementById('confirmation-message');
+                const confirmBtn = document.getElementById('confirmation-confirm');
+                const cancelBtn = document.getElementById('confirmation-cancel');
+
+                // Set content
+                titleEl.textContent = title;
+                messageEl.textContent = message;
+
+                // Show dialog
+                dialog.classList.add('active');
+
+                // Button handlers
+                const cleanUp = () => {
+                    confirmBtn.removeEventListener('click', confirmHandler);
+                    cancelBtn.removeEventListener('click', cancelHandler);
+                    dialog.classList.remove('active');
+                };
+
+                const confirmHandler = () => {
+                    cleanUp();
+                    resolve(true);
+                };
+
+                const cancelHandler = () => {
+                    cleanUp();
+                    resolve(false);
+                };
+
+                confirmBtn.addEventListener('click', confirmHandler);
+                cancelBtn.addEventListener('click', cancelHandler);
+            });
+        }
+
+    // Initialize the page when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+        initCharts();
+        fetchProducts();
+        setupEventListeners();
+    });
+</script>
+</body>
+</html>

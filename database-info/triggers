@@ -1,0 +1,18 @@
+DELIMITER //
+CREATE TRIGGER update_product_stock
+    AFTER INSERT ON product_movements
+    FOR EACH ROW
+BEGIN
+    IF NEW.movement_type = 'IN' THEN
+        -- Increase stock for IN movements
+        UPDATE Products
+        SET Stock = Stock + NEW.quantity
+        WHERE ID_ARTICLE = NEW.id_article;
+    ELSEIF NEW.movement_type = 'OUT' THEN
+        -- Decrease stock for OUT movements
+        UPDATE Products
+        SET Stock = Stock - NEW.quantity
+        WHERE ID_ARTICLE = NEW.id_article;
+    END IF;
+END;
+DELIMITER;

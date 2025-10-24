@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioZagora - Tableau de Bord</title>
+    <!-- Bootstrap CSS -->
+    <link href="./css/bootstrap.min.css" rel="stylesheet">
+    <script src="./js/bootstrap.bundle.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <link href="./css/tailwind.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="./css/fontawesome-offline.css" rel="stylesheet">
+
+    <link rel="shortcut icon" href="/logo.png" type="image/x-icon">
+    <style>
+        .bg-biozagora {
+            background-color: #0a5c36;
+        }
+        
+        .text-biozagora {
+            color: #0a5c36;
+        }
+        
+        .border-biozagora {
+            border-color: #0a5c36;
+        }
+        
+        .btn-biozagora {
+            background-color: #0a5c36;
+            color: white;
+        }
+        
+        .btn-biozagora:hover {
+            background-color: #084429;
+            color: white;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #0a5c36;
+            box-shadow: 0 0 0 0.25rem rgba(10, 92, 54, 0.25);
+        }
+
+        .order-date-header {
+            background-color: #f8f9fa;
+            border-left: 4px solid #0a5c36;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(10, 92, 54, 0.05);
+        }
+
+        .no-orders-container {
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+        }
+
+        .dashboard-card {
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #0a5c36;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #084429;
+        }
+
+        /* Date Filter Style */
+        .date-filter-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 0.5rem;
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(10, 92, 54, 0.3);
+            border-radius: 50%;
+            border-top-color: #0a5c36;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast notification */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+
+        .toast-biozagora {
+            background-color: #0a5c36;
+            color: white;
+        }
+
+        @media (max-width: 767.98px) {
+            .mobile-card {
+                padding: 0.75rem !important;
+            }
+            
+            .table-responsive {
+                font-size: 0.85rem;
+            }
+            
+            .btn-sm-block {
+                display: block;
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="toast-container"></div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-biozagora shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="fas fa-boxes me-2"></i>
+                <span class="fw-bold">BioZagora</span>
+            </a>
+            <div id="storeDisplay" class="text-white ms-2 ms-md-3 fs-5 fw-normal"></div>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <button id="logoutBtn" class="btn btn-outline-light">
+                            <i class="fas fa-sign-out-alt me-1"></i> Déconnexion
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h1 class="h3 mb-0 text-biozagora fw-bold">
+                    <i class="fas fa-clipboard-list me-2"></i> Tableau de Bord des Commandes
+                </h1>
+                <p class="text-muted">Gérez efficacement les commandes de votre magasin</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <button id="createOrderBtn" class="btn btn-biozagora shadow-sm">
+                    <i class="fas fa-plus-circle me-1"></i> Créer Nouvelle Commande
+                </button>
+            </div>
+        </div>
+
+        <!-- Filtre par Date -->
+        <div class="card mb-4 shadow-sm date-filter-container">
+            <div class="card-body py-3">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <label for="dateFilter" class="form-label mb-0 text-biozagora fw-bold">
+                            <i class="fas fa-calendar-alt me-1"></i> Filtrer par Date
+                        </label>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="date" id="dateFilter" class="form-control">
+                    </div>
+                    <div class="col-md-2 mt-2 mt-md-0">
+                        <button id="resetDateFilter" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="fas fa-undo me-1"></i> Réinitialiser
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conteneur des Commandes -->
+        <div id="ordersContainer">
+            <div class="d-flex justify-content-center py-5">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+
+
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Récupérer le magasin de l'utilisateur depuis le stockage local
+            const userStore = localStorage.getItem('userStore');
+            if (!userStore) {
+                window.location.href = 'index.html'; // Rediriger vers la connexion si aucun magasin n'est trouvé
+                return;
+            }
+
+            // Afficher le nom du magasin dans la barre de navigation
+            document.getElementById('storeDisplay').textContent = userStore;
+
+            // Récupérer les commandes au chargement de la page
+            fetchOrders();
+
+            // Écouteurs d'événements
+            document.getElementById('dateFilter').addEventListener('change', fetchOrders);
+            document.getElementById('resetDateFilter').addEventListener('click', () => {
+                document.getElementById('dateFilter').value = '';
+                fetchOrders();
+            });
+            document.getElementById('createOrderBtn').addEventListener('click', () => {
+                window.location.href = 'order.html';
+            });
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+
+            // Fonctions
+            async function fetchOrders() {
+                const ordersContainer = document.getElementById('ordersContainer');
+                const dateFilter = document.getElementById('dateFilter').value;
+                
+                // Afficher l'état de chargement
+                ordersContainer.innerHTML = `
+                    <div class="d-flex justify-content-center py-5">
+                        <div class="loading-spinner"></div>
+                    </div>
+                `;
+
+                try {
+                    let endpoint = 'http://192.168.0.244:3000/get-orders-2';
+                    if (dateFilter) {
+                        endpoint += `?date=${dateFilter}`;
+                    }
+
+                    const response = await fetch(endpoint);
+                    if (!response.ok) {
+                        throw new Error('Échec de la récupération des commandes');
+                    }
+
+                    const data = await response.json();
+                    if (!data.success) {
+                        throw new Error(data.message || 'Erreur lors de la récupération des commandes');
+                    }
+
+                    // Filtrer les commandes pour le magasin actuel uniquement
+                    const storeOrders = data.orders[userStore] || [];
+                    
+                    // Grouper les commandes par date
+                    const ordersByDate = storeOrders.reduce((acc, order) => {
+                        if (!acc[order.date]) acc[order.date] = [];
+                        acc[order.date].push(order);
+                        return acc;
+                    }, {});
+
+                    // Afficher les commandes
+                    renderOrders(ordersByDate);
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    showToast('Erreur lors de la récupération des commandes : ' + error.message, 'danger');
+                    
+                    ordersContainer.innerHTML = `
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Échec du chargement des commandes. Veuillez réessayer.
+                        </div>
+                    `;
+                }
+            }
+
+            function renderOrders(ordersByDate) {
+                const ordersContainer = document.getElementById('ordersContainer');
+                const dates = Object.keys(ordersByDate);
+                
+                if (dates.length === 0) {
+                    ordersContainer.innerHTML = `
+                        <div class="card shadow-sm dashboard-card">
+                            <div class="card-body no-orders-container">
+                                <div class="text-center">
+                                    <i class="fas fa-clipboard fa-3x mb-3 text-muted"></i>
+                                    <h5>Aucune commande trouvée</h5>
+                                    <p class="mb-0">Essayez de changer le filtre de date ou créez une nouvelle commande.</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Trier les dates par ordre décroissant (les plus récentes en premier)
+                dates.sort((a, b) => {
+                    const [dayA, monthA, yearA] = a.split('.');
+                    const [dayB, monthB, yearB] = b.split('.');
+                    return new Date(`${yearB}-${monthB}-${dayB}`) - new Date(`${yearA}-${monthA}-${dayA}`);
+                });
+
+                let html = '';
+                dates.forEach(date => {
+                    const orders = ordersByDate[date];
+                    const [day, month, year] = date.split('.');
+                    const formattedDate = new Date(`${year}-${month}-${day}`).toLocaleDateString('fr-FR', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+
+                    html += `
+                        <div class="card shadow-sm mb-4 dashboard-card">
+                            <div class="card-header order-date-header py-3">
+                                <h5 class="mb-0 text-biozagora fw-bold">
+                                    <i class="fas fa-calendar-day me-2"></i> ${formattedDate}
+                                </h5>
+                                <div class="text-muted small">${orders.length} commande${orders.length !== 1 ? 's' : ''}</div>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-striped mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th scope="col" class="ps-3">#</th>
+                                                <th scope="col">Code</th>
+                                                <th scope="col">Produit</th>
+                                                <th scope="col" class="text-center">Quantité</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                    `;
+
+                    orders.forEach((order, index) => {
+                        html += `
+                            <tr>
+                                <td class="ps-3">${index + 1}</td>
+                                <td><span class="badge bg-secondary">${order.serie}</span></td>
+                                <td>${order.produit}</td>
+                                <td class="text-center fw-bold">${order.quantite}</td>
+                            </tr>
+                        `;
+                    });
+
+                    html += `
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                ordersContainer.innerHTML = html;
+            }
+
+            async function logout() {
+                try {
+                    const response = await fetch('http://192.168.0.244:3000/logout', {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Échec de la déconnexion');
+                    }
+
+                    // Effacer le stockage local et rediriger vers la page de connexion
+                    localStorage.removeItem('userStore');
+                    window.location.href = 'index.html';
+                } catch (error) {
+                    console.error('Erreur de déconnexion:', error);
+                    showToast('Échec de la déconnexion. Veuillez réessayer.', 'danger');
+                }
+            }
+
+            function showToast(message, type = 'success') {
+                const toastContainer = document.querySelector('.toast-container');
+                
+                const toast = document.createElement('div');
+                toast.className = `toast show align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0 mb-3`;
+                toast.setAttribute('role', 'alert');
+                toast.setAttribute('aria-live', 'assertive');
+                toast.setAttribute('aria-atomic', 'true');
+                
+                toast.innerHTML = `
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button>
+                    </div>
+                `;
+                
+                toastContainer.appendChild(toast);
+                
+                // Suppression automatique après 5 secondes
+                setTimeout(() => {
+                    toast.remove();
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+</html>

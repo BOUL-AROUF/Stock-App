@@ -1,0 +1,5 @@
+    host: "localhost",
+    user: "oth",
+    password: "AbBa@2002####",
+    database: "Biozagora_Stock",
+    port: 3306,
